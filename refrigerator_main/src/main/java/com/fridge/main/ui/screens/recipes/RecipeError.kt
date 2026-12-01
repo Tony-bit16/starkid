@@ -1,20 +1,19 @@
 package com.fridge.main.ui.screens.recipes
 
-import android.database.sqlite.SQLiteConstraintException
-import android.database.sqlite.SQLiteException
+import android.content.Context
+import com.fridge.core.error.toDataMessage
+import com.fridge.main.R
+import com.fridge.core.R as CoreR
 
 /**
- * 把菜谱数据层异常转成用户可读的中文提示。
+ * 菜谱页的异常文案适配。
  *
- * SQLite 的约束名/SQL 细节不直接展示；页面只关心“能否重试”和可操作的提示。
+ * 通用 SQLite/校验/记录不存在规则来自 `:core`，菜谱只覆盖“重复食材”冲突文案。
+ * `allowedStatePrefixes` 是与 Repository 抛出异常消息前缀对应的逻辑常量，不是界面文案。
  */
-internal fun Throwable.toRecipeMessage(fallback: String): String = when (this) {
-    is IllegalArgumentException -> message?.takeIf { it.isNotBlank() } ?: fallback
-    is NoSuchElementException -> message?.takeIf { it.isNotBlank() } ?: fallback
-    is SQLiteConstraintException -> "菜谱数据冲突，请检查食材是否重复后重试"
-    is SQLiteException -> "数据库操作失败，请稍后重试"
-    is IllegalStateException -> message
-        ?.takeIf { it.startsWith("菜谱") || it.startsWith("食材") }
-        ?: fallback
-    else -> fallback
-}
+internal fun Throwable.toRecipeMessage(context: Context, fallback: String): String = toDataMessage(
+    fallback = fallback,
+    conflictMessage = context.getString(R.string.recipe_error_conflict),
+    databaseMessage = context.getString(CoreR.string.error_database),
+    allowedStatePrefixes = listOf("菜谱", "食材"),
+)

@@ -61,6 +61,8 @@ ksp {
 }
 
 dependencies {
+    // 共享主题、日期口径、权限判断与基础资源。
+    implementation(project(":core"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)

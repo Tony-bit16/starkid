@@ -17,16 +17,19 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.fridge.main.R
 import com.fridge.main.ui.common.AppErrorHandler
 import com.fridge.main.ui.common.safeNavigate
 import com.fridge.main.ui.common.safeNavigateUp
 import com.fridge.main.ui.navigation.FridgeNavHost
 import com.fridge.main.ui.navigation.Routes
+import com.fridge.core.R as CoreR
 
 /**
  * 主 App 的唯一 Activity 内容：Scaffold 统一管理顶栏、底部导航与页面容器。
@@ -66,17 +69,17 @@ fun FridgeApp(openIngredientsSignal: Int = 0) {
     val isTopLevel = isIngredients || isRecipes || isOnline
 
     val title = when (currentRoute) {
-        Routes.INGREDIENTS -> "食材库"
-        Routes.ADD_INGREDIENT -> "新增食材"
-        Routes.INGREDIENT_DETAIL -> "食材详情"
-        Routes.RECIPES -> "菜谱库"
-        Routes.ADD_RECIPE -> "新增菜谱"
-        Routes.RECIPE_DETAIL -> "菜谱详情"
-        Routes.ONLINE_RECIPES -> "在线搜索"
-        Routes.ONLINE_RECIPE_DETAIL -> "在线菜谱详情"
-        Routes.SETTINGS -> "设置"
-        Routes.ABOUT -> "关于"
-        else -> "冰箱管家"
+        Routes.INGREDIENTS -> stringResource(R.string.main_title_ingredients)
+        Routes.ADD_INGREDIENT -> stringResource(R.string.main_title_add_ingredient)
+        Routes.INGREDIENT_DETAIL -> stringResource(R.string.main_title_ingredient_detail)
+        Routes.RECIPES -> stringResource(R.string.main_title_recipes)
+        Routes.ADD_RECIPE -> stringResource(R.string.main_title_add_recipe)
+        Routes.RECIPE_DETAIL -> stringResource(R.string.main_title_recipe_detail)
+        Routes.ONLINE_RECIPES -> stringResource(R.string.main_title_online_search)
+        Routes.ONLINE_RECIPE_DETAIL -> stringResource(R.string.main_title_online_recipe_detail)
+        Routes.SETTINGS -> stringResource(CoreR.string.common_settings)
+        Routes.ABOUT -> stringResource(CoreR.string.common_about)
+        else -> stringResource(R.string.app_name)
     }
 
     Scaffold(
@@ -89,24 +92,26 @@ fun FridgeApp(openIngredientsSignal: Int = 0) {
                     if (!isTopLevel) {
                         TextButton(
                             onClick = { navController.safeNavigateUp() },
-                            modifier = Modifier.padding(start = 4.dp),
+                            modifier = Modifier.padding(
+                                start = dimensionResource(CoreR.dimen.fridge_space_4),
+                            ),
                         ) {
-                            Text("返回")
+                            Text(stringResource(CoreR.string.common_back))
                         }
                     }
                 },
                 actions = {
                     if (isIngredients) {
                         TextButton(onClick = { navController.safeNavigate(Routes.SETTINGS) }) {
-                            Text("设置")
+                            Text(stringResource(CoreR.string.common_settings))
                         }
                         TextButton(onClick = { navController.safeNavigate(Routes.ADD_INGREDIENT) }) {
-                            Text("新增")
+                            Text(stringResource(R.string.nav_action_add))
                         }
                     }
                     if (isRecipes) {
                         TextButton(onClick = { navController.safeNavigate(Routes.ADD_RECIPE) }) {
-                            Text("新增")
+                            Text(stringResource(R.string.nav_action_add))
                         }
                     }
                 },
@@ -124,33 +129,33 @@ fun FridgeApp(openIngredientsSignal: Int = 0) {
                         onClick = { navController.navigateTopLevel(Routes.INGREDIENTS) },
                         icon = {
                             Text(
-                                text = "食",
+                                text = stringResource(R.string.nav_icon_ingredients),
                                 style = MaterialTheme.typography.titleMedium,
                             )
                         },
-                        label = { Text("食材库") },
+                        label = { Text(stringResource(R.string.main_title_ingredients)) },
                     )
                     NavigationBarItem(
                         selected = isRecipes,
                         onClick = { navController.navigateTopLevel(Routes.RECIPES) },
                         icon = {
                             Text(
-                                text = "谱",
+                                text = stringResource(R.string.nav_icon_recipes),
                                 style = MaterialTheme.typography.titleMedium,
                             )
                         },
-                        label = { Text("菜谱库") },
+                        label = { Text(stringResource(R.string.main_title_recipes)) },
                     )
                     NavigationBarItem(
                         selected = isOnline,
                         onClick = { navController.navigateTopLevel(Routes.ONLINE_RECIPES) },
                         icon = {
                             Text(
-                                text = "搜",
+                                text = stringResource(R.string.nav_icon_search),
                                 style = MaterialTheme.typography.titleMedium,
                             )
                         },
-                        label = { Text("在线搜索") },
+                        label = { Text(stringResource(R.string.main_title_online_search)) },
                     )
                 }
             }

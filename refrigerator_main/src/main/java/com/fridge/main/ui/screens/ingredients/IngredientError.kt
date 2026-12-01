@@ -1,23 +1,20 @@
 package com.fridge.main.ui.screens.ingredients
 
-import android.database.sqlite.SQLiteConstraintException
-import android.database.sqlite.SQLiteException
+import android.content.Context
+import com.fridge.core.error.toDataMessage
+import com.fridge.main.R
+import com.fridge.core.R as CoreR
 
 /**
- * 把数据层异常转成用户可读的中文提示。
+ * 食材页的异常文案适配。
  *
- * 原则：
- * - 校验异常（IllegalArgumentException）与“记录不存在”使用业务代码里写好的中文；
- * - SQLite 细节只写日志/不直接展示，避免把表名、SQL 暴露给用户；
- * - 其它未知异常统一使用页面兜底文案，保证 UI 有错误态而不是崩溃。
+ * SQLite 细节与“记录不存在”的通用规则已下沉到 `:core`，
+ * 这里只保留食材业务特有的冲突提示和状态前缀。
+ * `allowedStatePrefixes` 是与 Repository 抛出异常消息前缀对应的逻辑常量，不是界面文案。
  */
-internal fun Throwable.toIngredientMessage(fallback: String): String = when (this) {
-    is IllegalArgumentException -> message?.takeIf { it.isNotBlank() } ?: fallback
-    is NoSuchElementException -> message?.takeIf { it.isNotBlank() } ?: fallback
-    is SQLiteConstraintException -> "数据冲突，请检查食材名称后重试"
-    is SQLiteException -> "数据库操作失败，请稍后重试"
-    is IllegalStateException -> message
-        ?.takeIf { it.startsWith("食材") || it.startsWith("品类") }
-        ?: fallback
-    else -> fallback
-}
+internal fun Throwable.toIngredientMessage(context: Context, fallback: String): String = toDataMessage(
+    fallback = fallback,
+    conflictMessage = context.getString(R.string.ingredient_error_conflict),
+    databaseMessage = context.getString(CoreR.string.error_database),
+    allowedStatePrefixes = listOf("食材", "品类"),
+)

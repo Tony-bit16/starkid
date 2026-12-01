@@ -43,7 +43,10 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
+import com.fridge.core.R as CoreR
+import com.fridge.main.R
 import com.fridge.main.data.remote.recipe.OnlineRecipe
 import com.fridge.main.ui.components.EmptyStateLayout
 import com.fridge.main.ui.components.ErrorStateLayout
@@ -89,19 +92,21 @@ fun OnlineRecipeListScreen(
         ) {
             when (val result = uiState.result) {
                 OnlineSearchResult.Idle -> EmptyStateLayout(
-                    title = "搜索在线菜谱",
-                    message = "输入英文菜名开始搜索，例如 Arrabiata、Chicken。",
+                    title = stringResource(R.string.online_search_empty_title),
+                    message = stringResource(R.string.online_search_empty_message),
                 )
 
-                OnlineSearchResult.Loading -> LoadingStateLayout(message = "正在搜索在线菜谱…")
+                OnlineSearchResult.Loading -> LoadingStateLayout(
+                    message = stringResource(R.string.online_search_loading),
+                )
 
                 OnlineSearchResult.Empty -> EmptyStateLayout(
-                    title = "没有找到相关菜谱",
-                    message = "换一个关键词试试，或回到本地菜谱手动新增。",
+                    title = stringResource(R.string.online_search_no_results_title),
+                    message = stringResource(R.string.online_search_no_results_message),
                 )
 
                 is OnlineSearchResult.Error -> ErrorStateLayout(
-                    title = "搜索失败",
+                    title = stringResource(R.string.online_search_error_title),
                     message = result.message,
                     onRetry = onRetry,
                 )
@@ -120,19 +125,22 @@ fun OnlineRecipeListScreen(
         }
     }
 
-    if (uiState.errorDialogMessage != null) {
+    val dialogMessage = uiState.errorDialogMessage
+    if (dialogMessage != null) {
         AlertDialog(
             onDismissRequest = onDismissErrorDialog,
-            title = { Text("网络请求失败") },
+            title = { Text(stringResource(R.string.online_search_network_dialog_title)) },
             text = {
                 Text(
-                    text = uiState.errorDialogMessage +
-                        "\n\n本地菜谱仍可正常使用。",
+                    text = stringResource(
+                        R.string.online_search_network_dialog_message,
+                        dialogMessage,
+                    ),
                 )
             },
             confirmButton = {
                 TextButton(onClick = onDismissErrorDialog) {
-                    Text("知道了")
+                    Text(stringResource(CoreR.string.common_got_it))
                 }
             },
         )
@@ -177,12 +185,15 @@ private fun OnlineSearchHeader(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(
+                horizontal = dimensionResource(CoreR.dimen.fridge_screen_padding),
+                vertical = dimensionResource(CoreR.dimen.fridge_space_12),
+            ),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.Top,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(dimensionResource(CoreR.dimen.fridge_space_8)),
         ) {
             OutlinedTextField(
                 value = uiState.query,
@@ -193,8 +204,8 @@ private fun OnlineSearchHeader(
                     // 搜索期间让输入框暂时不可聚焦，Compose 会主动移除焦点，
                     // 避免 IME 的 Search 动作完成后键盘又被系统重新拉起。
                     .focusProperties { canFocus = !isBusy },
-                label = { Text("菜名") },
-                placeholder = { Text("例如 Arrabiata") },
+                label = { Text(stringResource(R.string.online_search_query_label)) },
+                placeholder = { Text(stringResource(R.string.online_search_query_placeholder)) },
                 singleLine = true,
                 isError = uiState.queryError != null,
                 supportingText = {
@@ -221,22 +232,24 @@ private fun OnlineSearchHeader(
                 },
                 // 空关键词也允许点击，由 ViewModel 给出即时错误提示，避免“按钮灰着但不知道为什么”。
                 enabled = !isBusy,
-                modifier = Modifier.padding(top = 8.dp),
+                modifier = Modifier.padding(top = dimensionResource(CoreR.dimen.fridge_space_8)),
             ) {
                 Text(
-                    when {
-                        isLoading -> "搜索中"
-                        uiState.isRefreshing -> "刷新中"
-                        else -> "搜索"
-                    },
+                    stringResource(
+                        when {
+                            isLoading -> R.string.online_search_button_searching
+                            uiState.isRefreshing -> R.string.online_search_button_refreshing
+                            else -> R.string.online_search_button_search
+                        },
+                    ),
                 )
             }
         }
         Text(
-            text = "数据来自 TheMealDB 公开接口，需要网络；本地菜谱不受影响。",
+            text = stringResource(R.string.online_search_data_note),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 4.dp),
+            modifier = Modifier.padding(top = dimensionResource(CoreR.dimen.fridge_space_4)),
         )
     }
 }
@@ -248,12 +261,12 @@ private fun OnlineSearchResults(
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(dimensionResource(CoreR.dimen.fridge_screen_padding)),
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(CoreR.dimen.fridge_space_12)),
     ) {
         item {
             Text(
-                text = "找到 ${recipes.size} 道在线菜谱",
+                text = stringResource(R.string.online_search_result_count, recipes.size),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -278,14 +291,16 @@ private fun OnlineRecipeCard(
             .clickable(onClick = onClick),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = dimensionResource(CoreR.dimen.fridge_card_elevation),
+        ),
     ) {
         Row(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(dimensionResource(CoreR.dimen.fridge_space_16)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Surface(
-                modifier = Modifier.size(44.dp),
+                modifier = Modifier.size(dimensionResource(R.dimen.main_avatar_size)),
                 shape = CircleShape,
                 color = MaterialTheme.colorScheme.secondaryContainer,
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -299,7 +314,7 @@ private fun OnlineRecipeCard(
                 }
             }
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(dimensionResource(CoreR.dimen.fridge_space_12)))
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -314,20 +329,24 @@ private fun OnlineRecipeCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = 4.dp),
+                    modifier = Modifier.padding(top = dimensionResource(CoreR.dimen.fridge_space_4)),
                 )
                 Text(
-                    text = "${recipe.ingredients.size} 种食材 · ${recipe.steps.size} 个步骤",
+                    text = stringResource(
+                        R.string.recipe_meta_counts,
+                        recipe.ingredients.size,
+                        recipe.steps.size,
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(top = 4.dp),
+                    modifier = Modifier.padding(top = dimensionResource(CoreR.dimen.fridge_space_4)),
                 )
             }
 
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(dimensionResource(CoreR.dimen.fridge_space_8)))
 
             Text(
-                text = "›",
+                text = stringResource(R.string.online_search_chevron),
                 style = MaterialTheme.typography.headlineSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

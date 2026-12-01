@@ -1,4 +1,4 @@
-package com.fridge.main.data.remote
+package com.fridge.core.network
 
 import com.google.gson.JsonParseException
 import kotlinx.coroutines.CancellationException
@@ -13,8 +13,8 @@ import java.net.UnknownHostException
 /**
  * 网络层统一结果。
  *
- * UI/ViewModel 不直接接触 Retrofit 的异常类型，只根据 [Failure.message] 展示中文提示；
- * 这样即使以后替换接口实现，页面也无需跟着改错误处理。
+ * 主 App 的在线菜谱等远程数据源共用这里的成功/失败语义，页面只消费
+ * [Failure.message]，不直接依赖 Retrofit 异常，便于后续替换接口实现。
  */
 sealed interface NetworkResult<out T> {
 

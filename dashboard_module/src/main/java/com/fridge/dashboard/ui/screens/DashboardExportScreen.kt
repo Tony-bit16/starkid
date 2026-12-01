@@ -13,7 +13,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
+import com.fridge.core.R as CoreR
+import com.fridge.dashboard.R
 import com.fridge.dashboard.ui.components.DashboardDemoBanner
 import com.fridge.dashboard.ui.components.DashboardInfoRow
 
@@ -27,45 +30,57 @@ import com.fridge.dashboard.ui.components.DashboardInfoRow
 fun DashboardExportScreen(modifier: Modifier = Modifier) {
     Column(modifier = modifier.fillMaxSize()) {
         DashboardDemoBanner(
-            text = "CSV 已支持导出 · 返回主页点击“导出数据（CSV）”；文件保存到公共下载目录",
+            text = stringResource(R.string.dashboard_export_screen_banner),
         )
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                .padding(dimensionResource(CoreR.dimen.fridge_space_16)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(CoreR.dimen.fridge_space_12)),
         ) {
-            ExportCard(title = "导出内容") {
+            ExportCard(title = stringResource(R.string.dashboard_export_card_contents)) {
                 ExportItem(
-                    title = "全量食材库存",
-                    description = "每次导出都会重新读取主 App 的最新食材，不导出看板缓存。",
+                    title = stringResource(R.string.dashboard_export_item_inventory),
+                    description = stringResource(R.string.dashboard_export_item_inventory_desc),
                 )
                 ExportItem(
-                    title = "过期状态",
-                    description = "按本地日历日计算：0..3 天为临期，负数天为已过期。",
+                    title = stringResource(R.string.dashboard_export_item_status),
+                    description = stringResource(R.string.dashboard_export_item_status_desc),
                 )
             }
 
-            ExportCard(title = "CSV 字段") {
-                DashboardInfoRow(label = "食材名称", value = "name")
-                DashboardInfoRow(label = "分类", value = "category")
-                DashboardInfoRow(label = "数量", value = "quantity")
-                DashboardInfoRow(label = "单位", value = "unit")
-                DashboardInfoRow(label = "入库时间", value = "stored_at")
-                DashboardInfoRow(label = "剩余保质期", value = "days_left（天）")
-                DashboardInfoRow(label = "过期状态", value = "status")
+            // CSV 列名属于数据契约（与 DashboardCsvFormatter 保持一致），不做本地化。
+            ExportCard(title = stringResource(R.string.dashboard_export_card_fields)) {
+                DashboardInfoRow(label = stringResource(R.string.dashboard_export_field_name), value = "name")
+                DashboardInfoRow(label = stringResource(R.string.dashboard_export_field_category), value = "category")
+                DashboardInfoRow(label = stringResource(R.string.dashboard_export_field_quantity), value = "quantity")
+                DashboardInfoRow(label = stringResource(R.string.dashboard_export_field_unit), value = "unit")
+                DashboardInfoRow(label = stringResource(R.string.dashboard_export_field_stored), value = "stored_at")
+                DashboardInfoRow(
+                    label = stringResource(R.string.dashboard_export_field_days),
+                    value = stringResource(R.string.dashboard_export_field_days_value),
+                )
+                DashboardInfoRow(label = stringResource(R.string.dashboard_export_field_status), value = "status")
             }
 
-            ExportCard(title = "文件") {
-                DashboardInfoRow(label = "格式", value = "CSV（UTF-8 BOM / CRLF）")
-                DashboardInfoRow(label = "文件名", value = "fridge_inventory_yyyyMMdd_HHmmss.csv")
-                DashboardInfoRow(label = "保存位置", value = "Downloads/Fridge")
+            ExportCard(title = stringResource(R.string.dashboard_export_card_file)) {
+                DashboardInfoRow(
+                    label = stringResource(R.string.dashboard_export_file_format),
+                    value = stringResource(R.string.dashboard_export_file_format_value),
+                )
+                DashboardInfoRow(
+                    label = stringResource(R.string.dashboard_export_file_name),
+                    value = stringResource(R.string.dashboard_export_file_name_value),
+                )
+                DashboardInfoRow(
+                    label = stringResource(R.string.dashboard_export_file_location),
+                    value = stringResource(R.string.dashboard_export_file_location_value),
+                )
             }
 
             Text(
-                text = "权限说明：Android 10+ 通过 MediaStore 写入公共下载目录，不需要存储权限；" +
-                    "Android 7-9 会先申请外部存储写权限。拒绝权限只影响导出，仍可正常查看统计。",
+                text = stringResource(R.string.dashboard_export_permission_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -82,11 +97,13 @@ private fun ExportCard(
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = dimensionResource(CoreR.dimen.fridge_card_elevation),
+        ),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(dimensionResource(CoreR.dimen.fridge_space_16)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(CoreR.dimen.fridge_space_8)),
         ) {
             Text(text = title, style = MaterialTheme.typography.titleMedium)
             content()
@@ -96,7 +113,7 @@ private fun ExportCard(
 
 @Composable
 private fun ExportItem(title: String, description: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(dimensionResource(CoreR.dimen.fridge_space_2))) {
         Text(text = title, style = MaterialTheme.typography.bodyMedium)
         Text(
             text = description,

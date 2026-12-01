@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.fridge.main.R
 import com.fridge.main.data.settings.AppSettings
 import com.fridge.main.data.settings.SettingsRepository
 import com.fridge.main.notification.ExpiryNotifications
@@ -62,9 +63,9 @@ class SettingsViewModel(
                 .catch { error ->
                     if (error is CancellationException) throw error
                     val message = if (error is IOException) {
-                        "读取设置失败，请稍后重试"
+                        appContext.getString(R.string.settings_load_failed)
                     } else {
-                        "设置暂时不可用，请稍后重试"
+                        appContext.getString(R.string.settings_unavailable)
                     }
                     _uiState.update { it.copy(content = UiState.Error(message)) }
                 }
@@ -91,7 +92,7 @@ class SettingsViewModel(
                     it.copy(
                         content = UiState.Success(updated),
                         isSaving = false,
-                        message = "设置已保存",
+                        message = appContext.getString(R.string.settings_saved),
                         messageIsError = false,
                     )
                 }
@@ -107,7 +108,7 @@ class SettingsViewModel(
                 _uiState.update {
                     it.copy(
                         isSaving = false,
-                        message = "保存失败，请稍后重试",
+                        message = appContext.getString(R.string.settings_save_failed),
                         messageIsError = true,
                     )
                 }

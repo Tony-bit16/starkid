@@ -1,6 +1,6 @@
 package com.fridge.main.data.repository
 
-import com.fridge.main.data.remote.NetworkResult
+import com.fridge.core.network.NetworkResult
 import com.fridge.main.data.remote.recipe.OnlineRecipe
 
 /**

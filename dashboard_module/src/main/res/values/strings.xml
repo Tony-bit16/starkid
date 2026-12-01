@@ -1,4 +1,96 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">食材看板</string>
+    <string name="dashboard_loading">正在读取食材并计算统计…</string>
+    <string name="dashboard_empty_title">主 App 还没有食材</string>
+    <string name="dashboard_empty_message">请先在“冰箱管家”中添加食材，再回到这里重新读取。</string>
+    <string name="dashboard_reread">重新读取</string>
+    <string name="dashboard_retry">重试</string>
+    <string name="dashboard_banner">数据来自主 App 的只读 ContentProvider · 分类占比按库存条目统计；CSV 支持导出</string>
+    <string name="dashboard_export_title">导出说明</string>
+    <string name="dashboard_home_title">统计看板</string>
+    <string name="dashboard_refresh">刷新</string>
+    <string name="dashboard_refreshing">刷新中…</string>
+    <string name="dashboard_export">导出</string>
+    <string name="dashboard_exporting">导出中…</string>
+    <string name="dashboard_back">返回</string>
+    <string name="dashboard_export_success_title">导出成功</string>
+    <string name="dashboard_saved_to">已保存到 %1$s</string>
+    <string name="dashboard_open_file">打开文件</string>
+    <string name="dashboard_open_failed_title">无法打开文件</string>
+    <string name="dashboard_open_failed_message">未找到可打开 CSV 的应用。请安装文件管理器后重试。</string>
+    <string name="dashboard_export_failed_title">导出失败</string>
+    <string name="dashboard_storage_title">需要存储权限</string>
+    <string name="dashboard_storage_rationale">导出 CSV 需要写入公共下载目录。你仍可正常查看看板统计。</string>
+    <string name="dashboard_storage_denied">存储权限已被拒绝，无法写入下载目录。你仍可正常查看统计；如需导出，请到系统设置中为“食材看板”开启存储权限。</string>
+    <string name="dashboard_reapply">重新申请</string>
+    <string name="dashboard_open_csv">打开 CSV</string>
+
+    <!-- 状态页装饰符号与指标卡文案 -->
+    <string name="dashboard_glyph_empty">○</string>
+    <string name="dashboard_glyph_error">！</string>
+    <string name="dashboard_metric_total">总食材数</string>
+    <string name="dashboard_metric_expiring">临期</string>
+    <string name="dashboard_metric_expired">已过期</string>
+    <string name="dashboard_stats_note">统计口径：库存条目数；到期前 3 天记为临期。</string>
+
+    <!-- 主页图表与明细 -->
+    <string name="dashboard_category_title">分类库存占比</string>
+    <string name="dashboard_category_subtitle">按库存条目数统计，共 %1$d 条</string>
+    <string name="dashboard_trend_title">未来 7 天过期趋势</string>
+    <string name="dashboard_trend_subtitle_count">按到期日期统计，共 %1$d 条；数字为每日到期条目数</string>
+    <string name="dashboard_trend_subtitle_empty">按到期日期统计未来 7 天到期的库存条目</string>
+    <string name="dashboard_trend_empty">未来 7 天暂无即将到期的食材</string>
+    <string name="dashboard_section_ingredients">食材明细</string>
+    <string name="dashboard_export_button">导出数据（CSV）</string>
+    <string name="dashboard_export_fields_link">查看导出字段说明</string>
+    <string name="dashboard_export_note">CSV 会保存到公共下载目录（Downloads/Fridge）；数据刷新后图表与趋势会同步更新。</string>
+    <string name="dashboard_ingredient_meta">分类：%1$s · 入库：%2$s</string>
+    <string name="dashboard_ingredient_shelf">保质期：%1$d 天</string>
+    <string name="dashboard_data_source_title">数据来源</string>
+    <string name="dashboard_data_source_desc">通过主 App 的只读 ContentProvider + signature 权限读取；不直接打开主 App 私有数据库。</string>
+    <string name="dashboard_data_source_note">分类占比按库存条目数计算，不把不同单位的数量直接相加。</string>
+
+    <!-- 图表无数据/系列文案（MPAndroidChart 非 Compose 上下文使用） -->
+    <string name="dashboard_chart_no_category">暂无分类数据</string>
+    <string name="dashboard_chart_no_trend">暂无趋势数据</string>
+    <string name="dashboard_chart_series_expiry">到期条目数</string>
+    <string name="dashboard_chart_center_total">总计\n%1$d 条</string>
+
+    <!-- 读取/导出错误文案：ViewModel 只携带资源 id，渲染在 Compose 层完成 -->
+    <string name="dashboard_read_failed">读取失败</string>
+    <string name="dashboard_error_main_missing">未检测到“冰箱管家”。请先安装主 App，并在主 App 中添加食材后重试。</string>
+    <string name="dashboard_error_permission">没有读取主 App 数据的权限。请确认两个 App 使用同一签名安装后重试。</string>
+    <string name="dashboard_error_query">读取主 App 食材数据失败。请稍后重试，或重新打开主 App 后再试。</string>
+    <string name="dashboard_error_unknown">读取数据时发生未知错误，请稍后重试。</string>
+    <string name="dashboard_export_empty">没有可导出的食材，请先在主 App 中添加食材。</string>
+    <string name="dashboard_export_perm_denied">没有写入下载目录的权限。请授予存储权限，或在系统设置中开启后重试。</string>
+    <string name="dashboard_export_storage_full">存储空间不足，无法写入 CSV。请清理空间后重试。</string>
+    <string name="dashboard_export_write_failed">写入 CSV 文件失败。请检查下载目录权限后重试。</string>
+
+    <!-- 导出说明页 -->
+    <string name="dashboard_export_screen_banner">CSV 已支持导出 · 返回主页点击“导出数据（CSV）”；文件保存到公共下载目录</string>
+    <string name="dashboard_export_card_contents">导出内容</string>
+    <string name="dashboard_export_item_inventory">全量食材库存</string>
+    <string name="dashboard_export_item_inventory_desc">每次导出都会重新读取主 App 的最新食材，不导出看板缓存。</string>
+    <string name="dashboard_export_item_status">过期状态</string>
+    <string name="dashboard_export_item_status_desc">按本地日历日计算：0..3 天为临期，负数天为已过期。</string>
+    <string name="dashboard_export_card_fields">CSV 字段</string>
+    <string name="dashboard_export_field_name">食材名称</string>
+    <string name="dashboard_export_field_category">分类</string>
+    <string name="dashboard_export_field_quantity">数量</string>
+    <string name="dashboard_export_field_unit">单位</string>
+    <string name="dashboard_export_field_stored">入库时间</string>
+    <string name="dashboard_export_field_days">剩余保质期</string>
+    <string name="dashboard_export_field_status">过期状态</string>
+    <string name="dashboard_export_field_days_value">days_left（天）</string>
+    <string name="dashboard_export_card_file">文件</string>
+    <string name="dashboard_export_file_format">格式</string>
+    <string name="dashboard_export_file_format_value">CSV（UTF-8 BOM / CRLF）</string>
+    <string name="dashboard_export_file_name">文件名</string>
+    <string name="dashboard_export_file_name_value">fridge_inventory_yyyyMMdd_HHmmss.csv</string>
+    <string name="dashboard_export_file_location">保存位置</string>
+    <string name="dashboard_export_file_location_value">Downloads/Fridge</string>
+    <string name="dashboard_export_permission_note">权限说明：Android 10+ 通过 MediaStore 写入公共下载目录，不需要存储权限；Android 7-9 会先申请外部存储写权限。拒绝权限只影响导出，统计仍可正常查看。</string>
 </resources>
+

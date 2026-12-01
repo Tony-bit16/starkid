@@ -1,11 +1,13 @@
 package com.fridge.main.ui.screens.recipes
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.fridge.main.data.remote.NetworkResult
+import com.fridge.core.network.NetworkResult
+import com.fridge.main.R
 import com.fridge.main.data.remote.recipe.OnlineRecipe
 import com.fridge.main.data.repository.OnlineRecipeRepository
 import kotlinx.coroutines.Job
@@ -42,7 +44,10 @@ sealed interface OnlineSearchResult {
  */
 class OnlineRecipeListViewModel(
     private val repository: OnlineRecipeRepository,
+    context: Context,
 ) : ViewModel() {
+
+    private val appContext = context.applicationContext
 
     private val _uiState = MutableStateFlow(OnlineSearchUiState())
     val uiState: StateFlow<OnlineSearchUiState> = _uiState.asStateFlow()
@@ -81,13 +86,20 @@ class OnlineRecipeListViewModel(
         val query = _uiState.value.query.trim()
         when {
             query.isEmpty() -> {
-                _uiState.update { it.copy(queryError = "请输入要搜索的菜名") }
+                _uiState.update {
+                    it.copy(queryError = appContext.getString(R.string.online_search_query_required))
+                }
                 return
             }
 
             query.length > MAX_QUERY_LENGTH -> {
                 _uiState.update {
-                    it.copy(queryError = "搜索关键词不能超过 $MAX_QUERY_LENGTH 个字符")
+                    it.copy(
+                        queryError = appContext.getString(
+                            R.string.online_search_query_too_long,
+                            MAX_QUERY_LENGTH,
+                        ),
+                    )
                 }
                 return
             }
@@ -158,8 +170,11 @@ class OnlineRecipeListViewModel(
     companion object {
         private const val MAX_QUERY_LENGTH = 40
 
-        fun factory(repository: OnlineRecipeRepository): ViewModelProvider.Factory = viewModelFactory {
-            initializer { OnlineRecipeListViewModel(repository) }
+        fun factory(
+            repository: OnlineRecipeRepository,
+            context: Context,
+        ): ViewModelProvider.Factory = viewModelFactory {
+            initializer { OnlineRecipeListViewModel(repository, context) }
         }
     }
 }

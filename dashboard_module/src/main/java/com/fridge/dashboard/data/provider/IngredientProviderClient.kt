@@ -6,11 +6,10 @@ import android.database.Cursor
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import com.fridge.core.domain.date.ExpiryDates
+import com.fridge.core.format.formatQuantity
 import com.fridge.dashboard.data.model.DashboardDataException
 import com.fridge.dashboard.data.model.DashboardIngredient
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -102,7 +101,6 @@ class IngredientProviderClient(
         val quantityIndex = getColumnIndexOrThrow(IngredientProviderContract.COLUMN_QUANTITY)
         val unitIndex = getColumnIndexOrThrow(IngredientProviderContract.COLUMN_UNIT)
 
-        val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault())
         val result = mutableListOf<DashboardIngredient>()
         while (moveToNext()) {
             val storedAt = getLong(storedAtIndex)
@@ -117,7 +115,7 @@ class IngredientProviderClient(
                 quantity = quantity,
                 unit = getString(unitIndex).orEmpty(),
                 storedAtLabel = if (storedAt > 0L) {
-                    dateFormat.format(Date(storedAt))
+                    ExpiryDates.formatIsoDate(storedAt)
                 } else {
                     "未知"
                 },
@@ -125,12 +123,5 @@ class IngredientProviderClient(
             )
         }
         return result
-    }
-
-    /** 去掉无意义的小数尾零，保持「2.5 kg」「1 L」这样的可读文本。 */
-    private fun formatQuantity(value: Double): String {
-        return String.format(Locale.US, "%.2f", value)
-            .trimEnd('0')
-            .trimEnd('.')
     }
 }

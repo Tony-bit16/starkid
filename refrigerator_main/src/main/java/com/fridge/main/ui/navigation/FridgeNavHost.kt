@@ -59,7 +59,7 @@ fun FridgeNavHost(
     ) {
         composable(route = Routes.INGREDIENTS) {
             val viewModel: IngredientListViewModel = viewModel(
-                factory = IngredientListViewModel.factory(ingredientRepository),
+                factory = IngredientListViewModel.factory(ingredientRepository, application),
             )
             val state by viewModel.uiState.collectAsStateWithLifecycle()
             val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
@@ -80,7 +80,7 @@ fun FridgeNavHost(
         ) { backStackEntry ->
             val id = backStackEntry.arguments?.getLong("ingredientId") ?: -1L
             val viewModel: IngredientDetailViewModel = viewModel(
-                factory = IngredientDetailViewModel.factory(ingredientRepository, id),
+                factory = IngredientDetailViewModel.factory(ingredientRepository, id, application),
             )
             val state by viewModel.uiState.collectAsStateWithLifecycle()
             IngredientDetailScreen(
@@ -99,7 +99,7 @@ fun FridgeNavHost(
 
         composable(route = Routes.ADD_INGREDIENT) {
             val viewModel: AddIngredientViewModel = viewModel(
-                factory = AddIngredientViewModel.factory(ingredientRepository),
+                factory = AddIngredientViewModel.factory(ingredientRepository, application),
             )
             val state by viewModel.uiState.collectAsStateWithLifecycle()
             AddIngredientScreen(
@@ -115,6 +115,7 @@ fun FridgeNavHost(
                 factory = RecipeListViewModel.factory(
                     recipeRepository = recipeRepository,
                     ingredientRepository = ingredientRepository,
+                    context = application,
                 ),
             )
             val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -135,7 +136,7 @@ fun FridgeNavHost(
 
         composable(route = Routes.ADD_RECIPE) {
             val viewModel: AddRecipeViewModel = viewModel(
-                factory = AddRecipeViewModel.factory(recipeRepository),
+                factory = AddRecipeViewModel.factory(recipeRepository, application),
             )
             val state by viewModel.uiState.collectAsStateWithLifecycle()
             AddRecipeScreen(
@@ -156,6 +157,7 @@ fun FridgeNavHost(
                     recipeRepository = recipeRepository,
                     ingredientRepository = ingredientRepository,
                     recipeId = id,
+                    context = application,
                 ),
             )
             val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -174,7 +176,7 @@ fun FridgeNavHost(
         }
         composable(route = Routes.ONLINE_RECIPES) {
             val viewModel: OnlineRecipeListViewModel = viewModel(
-                factory = OnlineRecipeListViewModel.factory(onlineRecipeRepository),
+                factory = OnlineRecipeListViewModel.factory(onlineRecipeRepository, application),
             )
             val state by viewModel.uiState.collectAsStateWithLifecycle()
             OnlineRecipeListScreen(
@@ -196,7 +198,7 @@ fun FridgeNavHost(
         ) { backStackEntry ->
             val mealId = backStackEntry.arguments?.getString("mealId").orEmpty()
             val viewModel: OnlineRecipeDetailViewModel = viewModel(
-                factory = OnlineRecipeDetailViewModel.factory(onlineRecipeRepository, mealId),
+                factory = OnlineRecipeDetailViewModel.factory(onlineRecipeRepository, mealId, application),
             )
             val state by viewModel.uiState.collectAsStateWithLifecycle()
             OnlineRecipeDetailScreen(

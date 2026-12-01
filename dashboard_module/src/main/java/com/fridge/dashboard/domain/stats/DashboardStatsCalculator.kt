@@ -1,27 +1,22 @@
 package com.fridge.dashboard.domain.stats
 
+import com.fridge.core.domain.date.ExpiryDates
 import com.fridge.dashboard.data.model.DashboardIngredient
 import com.fridge.dashboard.ui.model.CategoryStat
 import com.fridge.dashboard.ui.model.DashboardStats
 import com.fridge.dashboard.ui.model.TrendPoint
-import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.temporal.ChronoUnit
 
 /**
  * 看板统计口径。
  *
- * 主 App 的保质期按“本地日历日”计算，看板必须保持一致：
- * 到期日 = 入库日的本地日期 + 保质期天数；
- * 剩余天数 = 到期日 - 今天。
- *
- * 不把 quantity 直接相加：不同食材单位不同（kg、L、个、包），
- * 相加没有业务意义。因此分类占比按“库存条目数”统计。
+ * 日期计算复用 `:core` 的 [ExpiryDates]，与主 App/Worker 保持同一套本地日历日算法。
+ * 不把 quantity 直接相加：不同食材单位不同（kg、L、个、包），相加没有业务意义。
  */
 object DashboardStatsCalculator {
 
-    const val EXPIRING_SOON_DAYS = 3
+    const val EXPIRING_SOON_DAYS = ExpiryDates.DEFAULT_WARNING_DAYS
 
     /** 趋势图统计今天起未来 7 天（含今天）。 */
     const val TREND_DAYS = 7
@@ -43,7 +38,7 @@ object DashboardStatsCalculator {
         val trend = (0 until TREND_DAYS).map { offset ->
             val date = today.plusDays(offset.toLong())
             TrendPoint(
-                label = "${date.monthValue}/${date.dayOfMonth}",
+                label = ExpiryDates.formatMonthDay(date),
                 count = expiryCounts[date] ?: 0,
             )
         }
@@ -64,22 +59,20 @@ object DashboardStatsCalculator {
         ingredient: DashboardIngredient,
         today: LocalDate = LocalDate.now(),
         zoneId: ZoneId = ZoneId.systemDefault(),
-    ): Int {
-        val storedDate = Instant.ofEpochMilli(ingredient.storedAt)
-            .atZone(zoneId)
-            .toLocalDate()
-        val expiryDate = storedDate.plusDays(ingredient.shelfLifeDays.toLong())
-        return ChronoUnit.DAYS.between(today, expiryDate).toInt()
-    }
+    ): Int = ExpiryDates.daysLeft(
+        storedAt = ingredient.storedAt,
+        shelfLifeDays = ingredient.shelfLifeDays,
+        today = today,
+        zoneId = zoneId,
+    )
 
     /** 返回到期日的本地日期，便于后续导出或详情展示复用。 */
     fun expiryDate(
         ingredient: DashboardIngredient,
         zoneId: ZoneId = ZoneId.systemDefault(),
-    ): LocalDate {
-        val storedDate = Instant.ofEpochMilli(ingredient.storedAt)
-            .atZone(zoneId)
-            .toLocalDate()
-        return storedDate.plusDays(ingredient.shelfLifeDays.toLong())
-    }
+    ): LocalDate = ExpiryDates.expiryDate(
+        storedAt = ingredient.storedAt,
+        shelfLifeDays = ingredient.shelfLifeDays,
+        zoneId = zoneId,
+    )
 }

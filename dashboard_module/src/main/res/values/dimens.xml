@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 看板专有尺寸：图表高度区间与空态高度；通用间距/圆角统一使用 core dimens。 -->
+    <dimen name="dashboard_pie_height_min">220dp</dimen>
+    <dimen name="dashboard_pie_height_max">340dp</dimen>
+    <dimen name="dashboard_trend_height_min">190dp</dimen>
+    <dimen name="dashboard_trend_height_max">280dp</dimen>
+    <dimen name="dashboard_trend_empty_height">150dp</dimen>
+</resources>

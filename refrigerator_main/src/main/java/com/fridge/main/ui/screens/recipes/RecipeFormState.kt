@@ -1,5 +1,7 @@
 package com.fridge.main.ui.screens.recipes
 
+import android.content.Context
+import com.fridge.main.R
 import com.fridge.main.data.repository.RecipeDraft
 import com.fridge.main.data.repository.RecipeIngredientDraft
 import com.fridge.main.ui.model.RecipeIngredientUiModel
@@ -33,7 +35,7 @@ data class RecipeFormState(
      * 完全空白的食材行视为用户“加了行但没填”，提交时自动忽略；
      * 只要至少保留一行有效数据即可保存。
      */
-    fun validated(): RecipeFormState {
+    fun validated(context: Context): RecipeFormState {
         val cleanName = name.trim()
         val cleanSteps = steps
             .lineSequence()
@@ -42,18 +44,22 @@ data class RecipeFormState(
             .toList()
 
         val nameError = when {
-            cleanName.isEmpty() -> "请输入菜谱名称"
-            cleanName.length > MAX_NAME_LENGTH -> "菜谱名称不能超过 $MAX_NAME_LENGTH 个字符"
+            cleanName.isEmpty() -> context.getString(R.string.recipe_validation_name_required)
+            cleanName.length > MAX_NAME_LENGTH ->
+                context.getString(R.string.recipe_validation_name_too_long, MAX_NAME_LENGTH)
             else -> null
         }
 
         val stepsError = when {
-            cleanSteps.isEmpty() -> "请至少填写一个做法步骤"
-            cleanSteps.size > MAX_STEP_COUNT -> "做法步骤不能超过 $MAX_STEP_COUNT 步"
-            cleanSteps.sumOf { it.length } > MAX_STEPS_LENGTH -> "做法内容过长，请精简后重试"
+            cleanSteps.isEmpty() -> context.getString(R.string.recipe_validation_steps_required)
+            cleanSteps.size > MAX_STEP_COUNT ->
+                context.getString(R.string.recipe_validation_steps_too_many, MAX_STEP_COUNT)
+            cleanSteps.sumOf { it.length } > MAX_STEPS_LENGTH ->
+                context.getString(R.string.recipe_validation_steps_too_long)
             else -> null
         }
 
+        val duplicateMessage = context.getString(R.string.recipe_validation_ingredient_duplicate)
         val seenNames = mutableSetOf<String>()
         val cleanedRows = mutableListOf<RecipeIngredientForm>()
         ingredients.forEach { row ->
@@ -73,30 +79,36 @@ data class RecipeFormState(
                 category = row.category.trim().ifEmpty { DEFAULT_CATEGORY }.take(MAX_CATEGORY_LENGTH),
                 unit = cleanUnit,
                 nameError = when {
-                    cleanNameValue.isEmpty() -> "请输入食材名称"
+                    cleanNameValue.isEmpty() -> context.getString(R.string.recipe_validation_ingredient_name_required)
                     cleanNameValue.length > MAX_INGREDIENT_NAME_LENGTH ->
-                        "食材名称不能超过 $MAX_INGREDIENT_NAME_LENGTH 个字符"
-                    duplicated -> "食材重复，请合并用量"
+                        context.getString(
+                            R.string.recipe_validation_ingredient_name_too_long,
+                            MAX_INGREDIENT_NAME_LENGTH,
+                        )
+                    duplicated -> duplicateMessage
                     else -> null
                 },
                 quantityError = when {
-                    amount == null || !amount.isFinite() -> "请输入有效用量"
-                    amount <= 0 -> "用量必须大于 0"
-                    amount > MAX_QUANTITY -> "用量超出可记录范围"
+                    amount == null || !amount.isFinite() -> context.getString(R.string.recipe_validation_quantity_invalid)
+                    amount <= 0 -> context.getString(R.string.recipe_validation_quantity_positive)
+                    amount > MAX_QUANTITY -> context.getString(R.string.recipe_validation_quantity_range)
                     else -> null
                 },
                 unitError = when {
-                    cleanUnit.isEmpty() -> "请输入单位"
-                    cleanUnit.length > MAX_UNIT_LENGTH -> "单位不能超过 $MAX_UNIT_LENGTH 个字符"
+                    cleanUnit.isEmpty() -> context.getString(R.string.recipe_validation_unit_required)
+                    cleanUnit.length > MAX_UNIT_LENGTH ->
+                        context.getString(R.string.recipe_validation_unit_too_long, MAX_UNIT_LENGTH)
                     else -> null
                 },
             )
         }
 
         val ingredientsError = when {
-            cleanedRows.isEmpty() -> "请至少添加一种食材"
-            cleanedRows.size > MAX_INGREDIENT_COUNT -> "所需食材不能超过 $MAX_INGREDIENT_COUNT 种"
-            cleanedRows.any { it.nameError == "食材重复，请合并用量" } -> "食材名称不能重复"
+            cleanedRows.isEmpty() -> context.getString(R.string.recipe_validation_ingredients_required)
+            cleanedRows.size > MAX_INGREDIENT_COUNT ->
+                context.getString(R.string.recipe_validation_ingredients_too_many, MAX_INGREDIENT_COUNT)
+            cleanedRows.any { it.nameError == duplicateMessage } ->
+                context.getString(R.string.recipe_validation_ingredients_duplicate)
             else -> null
         }
 

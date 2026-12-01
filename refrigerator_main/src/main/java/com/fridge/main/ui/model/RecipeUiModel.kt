@@ -1,5 +1,7 @@
 package com.fridge.main.ui.model
 
+import android.content.Context
+import com.fridge.main.R
 import com.fridge.main.data.local.relation.RecipeWithIngredients
 
 /**
@@ -14,13 +16,9 @@ data class RecipeUiModel(
     val steps: List<String>,
     val ingredients: List<RecipeIngredientUiModel>,
 ) {
-    /** 列表卡片上的一行食材摘要，例如“番茄、鸡蛋”。 */
+    /** 列表卡片上的一行食材摘要，例如“番茄、鸡蛋”；为空时返回空串，由调用方决定占位文案。 */
     val ingredientSummary: String
-        get() = if (ingredients.isEmpty()) {
-            "暂无食材"
-        } else {
-            ingredients.joinToString("、") { it.name }
-        }
+        get() = ingredients.joinToString("、") { it.name }
 
     val stepCount: Int get() = steps.size
 }
@@ -42,13 +40,17 @@ data class RecipeIngredientUiModel(
  * 品类理论上不会为空（recipe_ingredients.type_id 有外键约束）；
  * 这里仍对 null 做兜底，避免数据库损坏时详情页直接崩溃。
  */
-fun RecipeWithIngredients.toUiModel(): RecipeUiModel {
+fun RecipeWithIngredients.toUiModel(context: Context): RecipeUiModel {
     val ingredientModels = ingredientLinks
         .map { link ->
             val type = link.type
             RecipeIngredientUiModel(
                 typeId = link.recipeIngredient.typeId,
-                name = type?.name ?: "未知食材 #${link.recipeIngredient.typeId}",
+                name = type?.name
+                    ?: context.getString(
+                        R.string.recipe_ingredient_unknown_with_id,
+                        link.recipeIngredient.typeId,
+                    ),
                 category = type?.category.orEmpty(),
                 quantity = link.recipeIngredient.quantity,
                 unit = link.recipeIngredient.unit,

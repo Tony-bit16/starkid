@@ -1,13 +1,8 @@
 package com.fridge.main.ui.components
 
 import android.Manifest
-import android.app.Activity
 import android.content.Context
-import android.content.ContextWrapper
-import android.content.Intent
-import android.net.Uri
 import android.os.Build
-import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -30,11 +25,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
-import androidx.core.app.NotificationManagerCompat
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import com.fridge.core.R as CoreR
+import com.fridge.core.permission.NotificationPermissions
+import com.fridge.main.R
 import com.fridge.main.notification.ExpiryNotifications
 
 /**
@@ -52,12 +50,16 @@ fun NotificationPermissionBanner(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val activity = context.findActivity()
+    val activity = NotificationPermissions.findActivity(context)
     val prefs = remember(context) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
     }
 
-    var granted by remember { mutableStateOf(context.hasNotificationAccess()) }
+    var granted by remember {
+        mutableStateOf(
+            NotificationPermissions.hasAccess(context, ExpiryNotifications.CHANNEL_ID),
+        )
+    }
     var systemRequested by remember {
         mutableStateOf(prefs.getBoolean(KEY_SYSTEM_REQUESTED, false))
     }
@@ -73,7 +75,10 @@ fun NotificationPermissionBanner(
     }
 
     fun refreshPermissionState() {
-        granted = context.hasNotificationAccess()
+        granted = NotificationPermissions.hasAccess(
+            context,
+            ExpiryNotifications.CHANNEL_ID,
+        )
     }
 
     fun canShowSystemPrompt(): Boolean {
@@ -91,18 +96,7 @@ fun NotificationPermissionBanner(
     }
 
     fun openNotificationSettings() {
-        val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
-                putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-            }
-        } else {
-            Intent(
-                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                Uri.parse("package:${context.packageName}"),
-            )
-        }
-        if (context !is Activity) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        context.startActivity(intent)
+        NotificationPermissions.openSettings(context)
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -145,23 +139,33 @@ fun NotificationPermissionBanner(
         Card(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+                .padding(
+                    horizontal = dimensionResource(CoreR.dimen.fridge_space_16),
+                    vertical = dimensionResource(CoreR.dimen.fridge_space_8),
+                ),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.secondaryContainer,
             ),
         ) {
             Row(
-                modifier = Modifier.padding(start = 14.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
+                modifier = Modifier.padding(
+                    start = dimensionResource(CoreR.dimen.fridge_shape_medium),
+                    end = dimensionResource(CoreR.dimen.fridge_shape_extra_small),
+                    top = dimensionResource(CoreR.dimen.fridge_space_10),
+                    bottom = dimensionResource(CoreR.dimen.fridge_space_10),
+                ),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(
+                    dimensionResource(CoreR.dimen.fridge_space_8),
+                ),
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "通知权限未开启",
+                        text = stringResource(R.string.notification_banner_title),
                         style = MaterialTheme.typography.titleSmall,
                     )
                     Text(
-                        text = "到期提醒无法推送；食材状态仍可正常查看。",
+                        text = stringResource(R.string.notification_banner_message),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -176,7 +180,12 @@ fun NotificationPermissionBanner(
                         }
                     },
                 ) {
-                    Text(if (canAsk) "开启" else "去设置")
+                    Text(
+                        stringResource(
+                            if (canAsk) R.string.notification_banner_enable
+                            else CoreR.string.common_go_settings,
+                        ),
+                    )
                 }
             }
         }
@@ -184,9 +193,9 @@ fun NotificationPermissionBanner(
         if (showIntro) {
             AlertDialog(
                 onDismissRequest = { showIntro = false },
-                title = { Text("开启保质期提醒") },
+                title = { Text(stringResource(R.string.notification_rationale_title)) },
                 text = {
-                    Text("允许通知后，食材到期前会收到一条合并提醒。提醒天数可在设置页调整。拒绝也不影响查看和管理食材。")
+                    Text(stringResource(R.string.notification_rationale_message))
                 },
                 confirmButton = {
                     TextButton(
@@ -197,7 +206,7 @@ fun NotificationPermissionBanner(
                             requestSystemPermission()
                         },
                     ) {
-                        Text("开启通知")
+                        Text(stringResource(R.string.notification_rationale_enable))
                     }
                 },
                 dismissButton = {
@@ -208,7 +217,7 @@ fun NotificationPermissionBanner(
                             persist(KEY_INTRO_SHOWN, true)
                         },
                     ) {
-                        Text("暂不开启")
+                        Text(stringResource(R.string.notification_rationale_later))
                     }
                 },
             )
@@ -217,14 +226,13 @@ fun NotificationPermissionBanner(
         if (showDenied) {
             AlertDialog(
                 onDismissRequest = { showDenied = false },
-                title = { Text("通知未开启") },
+                title = { Text(stringResource(R.string.notification_denied_title)) },
                 text = {
                     Text(
-                        if (canAskAgain) {
-                            "到期提醒将无法推送；你仍可在食材列表查看新鲜度。可以再次申请，或稍后在通知提示条中开启。"
-                        } else {
-                            "通知权限已被拒绝，到期提醒无法推送。可前往系统设置手动开启， App 其他功能不受影响。"
-                        },
+                        stringResource(
+                            if (canAskAgain) R.string.notification_denied_message_ask_again
+                            else R.string.notification_denied_message_go_settings,
+                        ),
                     )
                 },
                 confirmButton = {
@@ -238,52 +246,22 @@ fun NotificationPermissionBanner(
                             }
                         },
                     ) {
-                        Text(if (canAskAgain) "再次申请" else "去设置")
+                        Text(
+                            stringResource(
+                                if (canAskAgain) R.string.notification_denied_ask_again
+                                else CoreR.string.common_go_settings,
+                            ),
+                        )
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { showDenied = false }) {
-                        Text("以后再说")
+                        Text(stringResource(R.string.notification_denied_later))
                     }
                 },
             )
         }
     }
-}
-
-/** 从 ContextWrapper 链中找到 Activity，用于判断权限是否可再次申请。 */
-private fun Context.findActivity(): Activity? {
-    var current: Context? = this
-    while (current is ContextWrapper) {
-        if (current is Activity) return current
-        current = current.baseContext
-    }
-    return current as? Activity
-}
-
-/**
- * 通知是否真正可用。
- *
- * Android 13+ 先检查运行时权限，再统一检查 App/渠道总开关；
- * 任一关闭都视为不可用，仅展示提示条，不抛异常。
- */
-internal fun Context.hasNotificationAccess(): Boolean {
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        val granted = ContextCompat.checkSelfPermission(
-            this,
-            Manifest.permission.POST_NOTIFICATIONS,
-        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-        if (!granted) return false
-    }
-    if (!NotificationManagerCompat.from(this).areNotificationsEnabled()) return false
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        val manager = getSystemService(android.app.NotificationManager::class.java) ?: return false
-        val channel = manager.getNotificationChannel(ExpiryNotifications.CHANNEL_ID)
-        if (channel != null && channel.importance == android.app.NotificationManager.IMPORTANCE_NONE) {
-            return false
-        }
-    }
-    return true
 }
 
 private const val PREFS_NAME = "notification_permission"

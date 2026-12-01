@@ -7,7 +7,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
+import com.fridge.core.R as CoreR
+import com.fridge.main.R
 import com.fridge.main.domain.matching.RecipeMatchLevel
 
 /**
@@ -43,9 +46,18 @@ fun RecipeMatchBadge(
         contentColor = colors.content,
     ) {
         Text(
-            text = level.label,
+            text = stringResource(
+                when (level) {
+                    RecipeMatchLevel.FULLY_COOKABLE -> R.string.recipe_match_fully_cookable
+                    RecipeMatchLevel.MISSING_ONE -> R.string.recipe_match_missing_one
+                    RecipeMatchLevel.MISSING_MANY -> R.string.recipe_match_missing_many
+                },
+            ),
             style = MaterialTheme.typography.labelSmall,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            modifier = Modifier.padding(
+                horizontal = dimensionResource(CoreR.dimen.fridge_space_8),
+                vertical = dimensionResource(CoreR.dimen.fridge_space_4),
+            ),
         )
     }
 }

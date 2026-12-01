@@ -1,10 +1,12 @@
 package com.fridge.main.ui.screens.recipes
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.fridge.main.R
 import com.fridge.main.data.repository.RecipeRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,8 +30,10 @@ data class AddRecipeUiState(
  */
 class AddRecipeViewModel(
     private val repository: RecipeRepository,
+    context: Context,
 ) : ViewModel() {
 
+    private val appContext = context.applicationContext
     private val _uiState = MutableStateFlow(AddRecipeUiState())
     val uiState: StateFlow<AddRecipeUiState> = _uiState.asStateFlow()
 
@@ -37,7 +41,7 @@ class AddRecipeViewModel(
     private var hasAttemptedSave = false
 
     fun onFormChange(form: RecipeFormState) {
-        val nextForm = if (hasAttemptedSave) form.validated() else form
+        val nextForm = if (hasAttemptedSave) form.validated(appContext) else form
         _uiState.update { it.copy(form = nextForm, errorMessage = null) }
     }
 
@@ -46,7 +50,7 @@ class AddRecipeViewModel(
         if (current.isSaving || current.savedId != null) return
 
         hasAttemptedSave = true
-        val validated = current.form.validated()
+        val validated = current.form.validated(appContext)
         if (validated.hasErrors) {
             _uiState.update { it.copy(form = validated, errorMessage = null) }
             return
@@ -68,7 +72,10 @@ class AddRecipeViewModel(
                     _uiState.update {
                         it.copy(
                             isSaving = false,
-                            errorMessage = error.toRecipeMessage("保存失败，请重试"),
+                            errorMessage = error.toRecipeMessage(
+                                appContext,
+                                appContext.getString(R.string.recipe_error_save),
+                            ),
                         )
                     }
                 },
@@ -77,8 +84,11 @@ class AddRecipeViewModel(
     }
 
     companion object {
-        fun factory(repository: RecipeRepository): ViewModelProvider.Factory = viewModelFactory {
-            initializer { AddRecipeViewModel(repository) }
+        fun factory(
+            repository: RecipeRepository,
+            context: Context,
+        ): ViewModelProvider.Factory = viewModelFactory {
+            initializer { AddRecipeViewModel(repository, context) }
         }
     }
 }

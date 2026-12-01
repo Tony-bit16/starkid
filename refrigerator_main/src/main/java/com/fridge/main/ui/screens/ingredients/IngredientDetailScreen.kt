@@ -27,7 +27,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
+import com.fridge.core.R as CoreR
+import com.fridge.main.R
 import com.fridge.main.ui.common.ScreenStateContent
 import com.fridge.main.ui.components.FreshnessPill
 import com.fridge.main.ui.components.LabeledValue
@@ -56,13 +59,14 @@ fun IngredientDetailScreen(
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     var showDeleteDialog by remember { mutableStateOf(false) }
+    val savedMessage = stringResource(R.string.detail_saved_snackbar)
 
     LaunchedEffect(uiState.deleted) {
         if (uiState.deleted) onDeleted()
     }
     LaunchedEffect(uiState.updateSucceeded) {
         if (uiState.updateSucceeded) {
-            snackbarHostState.showSnackbar("已保存修改")
+            snackbarHostState.showSnackbar(savedMessage)
             onConsumeUpdateSucceeded()
         }
     }
@@ -78,8 +82,8 @@ fun IngredientDetailScreen(
         ScreenStateContent(
             state = uiState.content,
             onRetry = onRetry,
-            emptyTitle = "没有找到这份食材",
-            emptyMessage = "它可能已被删除，返回列表刷新后再试。",
+            emptyTitle = stringResource(R.string.ingredient_detail_empty_title),
+            emptyMessage = stringResource(R.string.detail_not_found_message),
             modifier = Modifier.fillMaxSize(),
         ) { item ->
             if (uiState.isEditing) {
@@ -87,13 +91,13 @@ fun IngredientDetailScreen(
                     form = uiState.form,
                     onFormChange = onFormChange,
                     onSubmit = onSave,
-                    submitLabel = "保存修改",
+                    submitLabel = stringResource(R.string.detail_save_changes),
                     isSubmitting = uiState.isSaving,
                     onCancel = onCancelEdit,
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
-                        .padding(16.dp),
+                        .padding(dimensionResource(CoreR.dimen.fridge_screen_padding)),
                 )
             } else {
                 IngredientDetailContent(
@@ -109,15 +113,15 @@ fun IngredientDetailScreen(
             hostState = snackbarHostState,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(16.dp),
+                .padding(dimensionResource(CoreR.dimen.fridge_screen_padding)),
         )
     }
 
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { if (!uiState.isDeleting) showDeleteDialog = false },
-            title = { Text("删除这份食材？") },
-            text = { Text("删除后无法恢复；菜谱定义与食材品类不会受影响。") },
+            title = { Text(stringResource(R.string.ingredient_detail_delete_dialog_title)) },
+            text = { Text(stringResource(R.string.ingredient_detail_delete_dialog_message)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -127,7 +131,9 @@ fun IngredientDetailScreen(
                     enabled = !uiState.isDeleting,
                 ) {
                     Text(
-                        text = if (uiState.isDeleting) "删除中…" else "删除",
+                        text = stringResource(
+                            if (uiState.isDeleting) R.string.detail_deleting else R.string.detail_delete,
+                        ),
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
@@ -137,7 +143,7 @@ fun IngredientDetailScreen(
                     onClick = { showDeleteDialog = false },
                     enabled = !uiState.isDeleting,
                 ) {
-                    Text("取消")
+                    Text(stringResource(CoreR.string.common_cancel))
                 }
             },
         )
@@ -155,44 +161,50 @@ private fun IngredientDetailContent(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(dimensionResource(CoreR.dimen.fridge_screen_padding)),
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(CoreR.dimen.fridge_space_12)),
     ) {
-        SectionCard(title = "基本信息") {
-            LabeledValue(label = "名称", value = item.name)
-            LabeledValue(label = "分类", value = item.category)
-            LabeledValue(label = "数量", value = item.quantityLabel)
-            LabeledValue(label = "入库时间", value = item.storedAtLabel)
+        SectionCard(title = stringResource(R.string.form_section_basic_info)) {
+            LabeledValue(label = stringResource(R.string.ingredient_form_name_label), value = item.name)
+            LabeledValue(label = stringResource(R.string.ingredient_form_category_label), value = item.category)
+            LabeledValue(label = stringResource(R.string.ingredient_form_quantity_label), value = item.quantityLabel)
+            LabeledValue(label = stringResource(R.string.ingredient_form_stored_at_label), value = item.storedAtLabel)
         }
 
-        SectionCard(title = "保质期") {
+        SectionCard(title = stringResource(R.string.ingredient_detail_section_expiry)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(
-                    text = "新鲜度",
+                    text = stringResource(R.string.ingredient_detail_freshness_label),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 FreshnessPill(status = item.status)
             }
-            LabeledValue(label = "保质期天数", value = "${item.shelfLifeDays} 天")
-            LabeledValue(label = "到期日期", value = item.expiryDateLabel)
-            LabeledValue(label = "剩余时间", value = item.expiryLabel)
+            LabeledValue(
+                label = stringResource(R.string.ingredient_form_shelf_life_label),
+                value = stringResource(R.string.ingredient_detail_shelf_life_value, item.shelfLifeDays),
+            )
+            LabeledValue(label = stringResource(R.string.ingredient_detail_expiry_date_label), value = item.expiryDateLabel)
+            LabeledValue(
+                label = stringResource(R.string.ingredient_detail_time_left_label),
+                value = stringResource(item.expiryLabelRes, item.expiryLabelDays),
+            )
         }
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(dimensionResource(CoreR.dimen.fridge_space_12)),
         ) {
             Button(
                 onClick = onEdit,
                 enabled = !isDeleting,
                 modifier = Modifier.weight(1f),
             ) {
-                Text("编辑")
+                Text(stringResource(R.string.detail_edit))
             }
             OutlinedButton(
                 onClick = onDelete,
@@ -202,17 +214,17 @@ private fun IngredientDetailContent(
                 if (isDeleting) {
                     CircularProgressIndicator(
                         modifier = Modifier
-                            .padding(end = 8.dp)
-                            .size(16.dp),
-                        strokeWidth = 2.dp,
+                            .padding(end = dimensionResource(CoreR.dimen.fridge_space_8))
+                            .size(dimensionResource(CoreR.dimen.fridge_space_16)),
+                        strokeWidth = dimensionResource(CoreR.dimen.fridge_space_2),
                     )
                 }
-                Text(if (isDeleting) "删除中…" else "删除")
+                Text(stringResource(if (isDeleting) R.string.detail_deleting else R.string.detail_delete))
             }
         }
 
         Text(
-            text = "到期提醒会按系统通知设置推送；菜谱库的「推荐菜谱」会结合当前库存给出匹配结果。",
+            text = stringResource(R.string.ingredient_detail_reminder_note),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

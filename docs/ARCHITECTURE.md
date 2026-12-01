@@ -21,7 +21,23 @@
 
 - 主 App 是唯一写入方，持有 Room 数据库。
 - 看板不直接打开 `fridge.db`，不使用 `sharedUserId`，不复制数据库文件。
-- 两个模块不共享 Gradle module / 源码；跨 App 边界只有 ContentProvider 契约。
+- 跨 App **数据**边界只有 ContentProvider 契约；但两个 APK 共享一个 Android library 模块 `:core`（`com.fridge.core`），只放与业务数据无关的通用能力：主题、颜色/尺寸/字符串 token、日期计算、权限、错误映射与上报、网络基类、图表样式、文件导出工具。`:core` 不持有数据库、不持有 Provider 契约，因此不破坏"数据不跨 App 共享"的边界。
+
+## 1.1 共享模块 `:core`（重构轮引入）
+
+| 包 | 内容 | 说明 |
+| --- | --- | --- |
+| `core.ui.theme` | `FridgeBaseTheme` | 两个 App 的 Theme 共用色彩/形状/排版基座，各自薄封装 |
+| `core.domain.date` | `ExpiryDates` | 本地日历日到期计算，主 App 提醒与看板统计共用 |
+| `core.permission` | `NotificationPermissions` | 通知权限状态判断与设置页 Intent |
+| `core.error` | `DataErrorMapper` / `AppErrorReporter` | 统一异常→用户文案映射与错误上报入口 |
+| `core.network` | `NetworkResult` / `BaseRemoteDataSource` | Retrofit 统一结果封装与错误映射基类 |
+| `core.format` | `NumberFormats.formatQuantity` | 数量展示格式化 |
+| `core.chart` | `ChartStyles` | MPAndroidChart 饼图/折线基础样式、色板、整数格式化器 |
+| `core.io` | `DownloadFiles` | 缓存文件写入、MediaStore 公共下载目录发布、查看器打开 |
+| `core.res` | colors/dimens/strings | 共享色板（含 chart_* 9 色）、间距/圆角 token、通用文案 |
+
+约束：`:core` 只依赖 Compose/core-ktx/coroutines/Retrofit/Gson/MPAndroidChart（`api` 暴露给两个 App）；任何需要 Context 的工具都以参数传入，不持有 Application 引用。
 
 ## 2. 主 App 分层
 

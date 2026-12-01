@@ -1,10 +1,6 @@
 package com.fridge.dashboard.ui
 
 import android.Manifest
-import android.app.Activity
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -30,11 +26,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.fridge.core.R as CoreR
+import com.fridge.core.io.DownloadFiles
+import com.fridge.core.permission.NotificationPermissions
+import com.fridge.dashboard.R
 import com.fridge.dashboard.ui.model.DashboardExportResult
 import com.fridge.dashboard.ui.screens.DashboardExportScreen
 import com.fridge.dashboard.ui.screens.DashboardHomeScreen
@@ -63,7 +64,7 @@ fun DashboardApp() {
     var permissionIssue by remember { mutableStateOf<StoragePermissionIssue?>(null) }
     var openError by remember { mutableStateOf<String?>(null) }
     val context = LocalContext.current
-    val activity = remember(context) { context.findActivity() }
+    val activity = remember(context) { NotificationPermissions.findActivity(context) }
     val homeViewModel: DashboardHomeViewModel = viewModel(
         factory = DashboardHomeViewModel.factory(context),
     )
@@ -71,28 +72,14 @@ fun DashboardApp() {
     val isRefreshing by homeViewModel.isRefreshing.collectAsStateWithLifecycle()
     val exportState by homeViewModel.exportState.collectAsStateWithLifecycle()
 
+    // 打开导出文件统一走 core 工具：先探测查看器，没有则返回 false 由页面降级提示。
     val openCsv: (String) -> Boolean = { uriString ->
-        try {
-            val fileIntent = Intent(Intent.ACTION_VIEW).apply {
-                setDataAndType(Uri.parse(uriString), "text/csv")
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-            // chooser 本身总能启动；先确认真的有查看器，避免显示空的系统选择器。
-            if (fileIntent.resolveActivity(context.packageManager) == null) {
-                false
-            } else {
-                context.startActivity(
-                    Intent.createChooser(fileIntent, "打开 CSV").apply {
-                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    },
-                )
-                true
-            }
-        } catch (_: ActivityNotFoundException) {
-            false
-        } catch (_: SecurityException) {
-            false
-        }
+        DownloadFiles.openContentUri(
+            context = context,
+            uriString = uriString,
+            mimeType = DownloadFiles.MIME_CSV,
+            chooserTitle = context.getString(R.string.dashboard_open_csv),
+        )
     }
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -136,14 +123,22 @@ fun DashboardApp() {
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text(text = if (isHome) "统计看板" else "导出说明") },
+                title = {
+                    Text(
+                        text = stringResource(
+                            if (isHome) R.string.dashboard_home_title else R.string.dashboard_export_title,
+                        ),
+                    )
+                },
                 navigationIcon = {
                     if (!isHome) {
                         TextButton(
                             onClick = { screen = DashboardScreen.HOME },
-                            modifier = Modifier.padding(start = 4.dp),
+                            modifier = Modifier.padding(
+                                start = dimensionResource(CoreR.dimen.fridge_space_4),
+                            ),
                         ) {
-                            Text("返回")
+                            Text(stringResource(R.string.dashboard_back))
                         }
                     }
                 },
@@ -153,13 +148,25 @@ fun DashboardApp() {
                             onClick = homeViewModel::refresh,
                             enabled = !isRefreshing,
                         ) {
-                            Text(if (isRefreshing) "刷新中…" else "刷新")
+                            Text(
+                                if (isRefreshing) {
+                                    stringResource(R.string.dashboard_refreshing)
+                                } else {
+                                    stringResource(R.string.dashboard_refresh)
+                                },
+                            )
                         }
                         TextButton(
                             onClick = { requestExport() },
                             enabled = !exportState.isExporting,
                         ) {
-                            Text(if (exportState.isExporting) "导出中…" else "导出")
+                            Text(
+                                if (exportState.isExporting) {
+                                    stringResource(R.string.dashboard_exporting)
+                                } else {
+                                    stringResource(R.string.dashboard_export)
+                                },
+                            )
                         }
                     }
                 },
@@ -190,15 +197,16 @@ fun DashboardApp() {
     permissionIssue?.let { issue ->
         AlertDialog(
             onDismissRequest = { permissionIssue = null },
-            title = { Text("需要存储权限") },
+            title = { Text(stringResource(R.string.dashboard_storage_title)) },
             text = {
                 Text(
-                    if (issue.canAskAgain) {
-                        "导出 CSV 需要写入公共下载目录。你仍可正常查看看板统计。"
-                    } else {
-                        "存储权限已被拒绝，无法写入下载目录。你仍可正常查看统计；" +
-                            "如需导出，请到系统设置中为“食材看板”开启存储权限。"
-                    },
+                    stringResource(
+                        if (issue.canAskAgain) {
+                            R.string.dashboard_storage_rationale
+                        } else {
+                            R.string.dashboard_storage_denied
+                        },
+                    ),
                 )
             },
             confirmButton = {
@@ -217,12 +225,20 @@ fun DashboardApp() {
                         }
                     },
                 ) {
-                    Text(if (issue.canAskAgain) "重新申请" else "去设置")
+                    Text(
+                        stringResource(
+                            if (issue.canAskAgain) {
+                                R.string.dashboard_reapply
+                            } else {
+                                CoreR.string.common_go_settings
+                            },
+                        ),
+                    )
                 }
             },
             dismissButton = {
                 TextButton(onClick = { permissionIssue = null }) {
-                    Text("取消")
+                    Text(stringResource(CoreR.string.common_cancel))
                 }
             },
         )
@@ -232,32 +248,32 @@ fun DashboardApp() {
         when (result) {
             is DashboardExportResult.Success -> AlertDialog(
                 onDismissRequest = { homeViewModel.clearExportResult() },
-                title = { Text("导出成功") },
-                text = { Text("已保存到 ${result.displayPath}") },
+                title = { Text(stringResource(R.string.dashboard_export_success_title)) },
+                text = { Text(stringResource(R.string.dashboard_saved_to, result.displayPath)) },
                 confirmButton = {
                     TextButton(
                         onClick = {
                             val opened = openCsv(result.contentUri)
                             homeViewModel.clearExportResult()
                             if (!opened) {
-                                openError = "未找到可打开 CSV 的应用。请安装文件管理器后重试。"
+                                openError = context.getString(R.string.dashboard_open_failed_message)
                             }
                         },
                     ) {
-                        Text("打开文件")
+                        Text(stringResource(R.string.dashboard_open_file))
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { homeViewModel.clearExportResult() }) {
-                        Text("关闭")
+                        Text(stringResource(CoreR.string.common_close))
                     }
                 },
             )
 
             is DashboardExportResult.Failure -> AlertDialog(
                 onDismissRequest = { homeViewModel.clearExportResult() },
-                title = { Text("导出失败") },
-                text = { Text(result.message) },
+                title = { Text(stringResource(R.string.dashboard_export_failed_title)) },
+                text = { Text(stringResource(result.messageRes)) },
                 confirmButton = {
                     TextButton(
                         onClick = {
@@ -265,12 +281,12 @@ fun DashboardApp() {
                             requestExport()
                         },
                     ) {
-                        Text("重试")
+                        Text(stringResource(CoreR.string.common_retry))
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { homeViewModel.clearExportResult() }) {
-                        Text("关闭")
+                        Text(stringResource(CoreR.string.common_close))
                     }
                 },
             )
@@ -280,23 +296,13 @@ fun DashboardApp() {
     openError?.let { message ->
         AlertDialog(
             onDismissRequest = { openError = null },
-            title = { Text("无法打开文件") },
+            title = { Text(stringResource(R.string.dashboard_open_failed_title)) },
             text = { Text(message) },
             confirmButton = {
                 TextButton(onClick = { openError = null }) {
-                    Text("知道了")
+                    Text(stringResource(CoreR.string.common_got_it))
                 }
             },
         )
     }
-}
-
-/** 从 Compose 的 LocalContext 中取出 Activity，用于权限 rationale 判断。 */
-private fun Context.findActivity(): Activity? {
-    var current: Context = this
-    while (current is ContextWrapper) {
-        if (current is Activity) return current
-        current = current.baseContext
-    }
-    return current as? Activity
 }

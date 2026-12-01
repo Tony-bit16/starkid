@@ -1,5 +1,7 @@
 package com.fridge.main.ui.screens.ingredients
 
+import android.content.Context
+import com.fridge.main.R
 import com.fridge.main.data.repository.IngredientDraft
 import com.fridge.main.ui.model.IngredientUiModel
 import com.fridge.main.ui.model.formatQuantity
@@ -50,7 +52,10 @@ data class IngredientFormState(
      *
      * 仓库层还会再校验一次；这里负责即时反馈，仓库层负责防止绕过 UI 的非法数据。
      */
-    fun validated(nowMillis: Long = System.currentTimeMillis()): IngredientFormState {
+    fun validated(
+        context: Context,
+        nowMillis: Long = System.currentTimeMillis(),
+    ): IngredientFormState {
         val cleanName = name.trim()
         val cleanCategory = category.trim()
         val cleanUnit = unit.trim()
@@ -59,35 +64,35 @@ data class IngredientFormState(
 
         return copy(
             nameError = when {
-                cleanName.isEmpty() -> "请输入食材名称"
-                cleanName.length > 30 -> "名称不能超过 30 个字符"
+                cleanName.isEmpty() -> context.getString(R.string.ingredient_validation_name_required)
+                cleanName.length > 30 -> context.getString(R.string.ingredient_validation_name_too_long)
                 else -> null
             },
             categoryError = when {
-                cleanCategory.isEmpty() -> "请输入食材分类"
-                cleanCategory.length > 20 -> "分类不能超过 20 个字符"
+                cleanCategory.isEmpty() -> context.getString(R.string.ingredient_validation_category_required)
+                cleanCategory.length > 20 -> context.getString(R.string.ingredient_validation_category_too_long)
                 else -> null
             },
             storedAtError = when {
-                storedAtMillis <= 0 -> "请选择入库时间"
-                storedAtMillis > nowMillis -> "入库时间不能晚于当前时间"
+                storedAtMillis <= 0 -> context.getString(R.string.ingredient_validation_stored_at_required)
+                storedAtMillis > nowMillis -> context.getString(R.string.ingredient_validation_stored_at_future)
                 else -> null
             },
             shelfLifeDaysError = when {
-                days == null -> "请输入整数天数"
-                days <= 0 -> "保质期必须大于 0 天"
-                days > 36500 -> "保质期不能超过 36500 天"
+                days == null -> context.getString(R.string.ingredient_validation_days_invalid)
+                days <= 0 -> context.getString(R.string.ingredient_validation_days_positive)
+                days > 36500 -> context.getString(R.string.ingredient_validation_days_too_long)
                 else -> null
             },
             quantityError = when {
-                amount == null || !amount.isFinite() -> "请输入有效数量"
-                amount <= 0 -> "数量必须大于 0"
-                amount > 1_000_000 -> "数量超出可记录范围"
+                amount == null || !amount.isFinite() -> context.getString(R.string.ingredient_validation_quantity_invalid)
+                amount <= 0 -> context.getString(R.string.ingredient_validation_quantity_positive)
+                amount > 1_000_000 -> context.getString(R.string.ingredient_validation_quantity_range)
                 else -> null
             },
             unitError = when {
-                cleanUnit.isEmpty() -> "请输入数量单位"
-                cleanUnit.length > 10 -> "单位不能超过 10 个字符"
+                cleanUnit.isEmpty() -> context.getString(R.string.ingredient_validation_unit_required)
+                cleanUnit.length > 10 -> context.getString(R.string.ingredient_validation_unit_too_long)
                 else -> null
             },
         )

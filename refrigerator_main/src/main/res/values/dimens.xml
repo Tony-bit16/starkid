@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 头像/首字母圆形徽标（食材库、菜谱库、在线搜索结果卡片） -->
+    <dimen name="main_avatar_size">44dp</dimen>
+    <!-- 做法步骤序号圆圈直径（菜谱详情、在线菜谱详情） -->
+    <dimen name="main_step_number_size">26dp</dimen>
+    <!-- 步骤序号旁正文的顶部微调间距 -->
+    <dimen name="main_step_text_top_padding">3dp</dimen>
+</resources>

@@ -1,10 +1,13 @@
 package com.fridge.main.ui.screens.recipes
 
+import android.content.Context
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.fridge.main.R
 import com.fridge.main.data.local.relation.RecipeWithIngredients
 import com.fridge.main.data.repository.IngredientRepository
 import com.fridge.main.data.repository.RecipeRepository
@@ -31,9 +34,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 
 /** 菜谱列表筛选：全部菜谱 / 按现有食材推荐。 */
-enum class RecipeListFilter(val label: String) {
-    ALL("全部菜谱"),
-    RECOMMENDED("推荐菜谱"),
+enum class RecipeListFilter(@StringRes val labelRes: Int) {
+    ALL(R.string.recipe_list_filter_all),
+    RECOMMENDED(R.string.recipe_list_filter_recommended),
 }
 
 /** 推荐页没有内容时的具体原因，用于给出不同的下一步引导。 */
@@ -69,8 +72,10 @@ data class RecipeListUiState(
 class RecipeListViewModel(
     private val recipeRepository: RecipeRepository,
     private val ingredientRepository: IngredientRepository,
+    context: Context,
 ) : ViewModel() {
 
+    private val appContext = context.applicationContext
     private val retrySignal = MutableStateFlow(0)
     private val filter = MutableStateFlow(RecipeListFilter.ALL)
     private val _isRefreshing = MutableStateFlow(false)
@@ -97,7 +102,14 @@ class RecipeListViewModel(
                     },
                 )
             }.catch { error ->
-                emit(Source.Failed(error.toRecipeMessage("读取菜谱失败，请重试")))
+                emit(
+                    Source.Failed(
+                        error.toRecipeMessage(
+                            appContext,
+                            appContext.getString(R.string.recipe_error_load),
+                        ),
+                    ),
+                )
             }.onEach {
                 // 菜谱或库存任一 Flow 首次发射，都视为刷新完成。
                 _isRefreshing.value = false
@@ -141,7 +153,7 @@ class RecipeListViewModel(
     }
 
     private fun Source.Loaded.buildLoadedState(filter: RecipeListFilter): RecipeListUiState {
-        val recipesUi = recipes.map { it.toUiModel() }
+        val recipesUi = recipes.map { it.toUiModel(appContext) }
 
         if (recipesUi.isEmpty()) {
             return RecipeListUiState(
@@ -168,7 +180,7 @@ class RecipeListViewModel(
 
         val byId = recipesUi.associateBy { it.id }
         val matches = RecipeMatcher.matchAll(
-            recipes = recipes.map { it.toMatchableRecipe() },
+            recipes = recipes.map { it.toMatchableRecipe(appContext) },
             availableTypeIds = availableTypeIds,
             availableNames = availableNames,
         )
@@ -206,11 +218,13 @@ class RecipeListViewModel(
         fun factory(
             recipeRepository: RecipeRepository,
             ingredientRepository: IngredientRepository,
+            context: Context,
         ): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 RecipeListViewModel(
                     recipeRepository = recipeRepository,
                     ingredientRepository = ingredientRepository,
+                    context = context,
                 )
             }
         }

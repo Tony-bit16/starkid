@@ -1,5 +1,8 @@
 package com.fridge.dashboard.data.model
 
+import androidx.annotation.StringRes
+import com.fridge.dashboard.R
+
 /**
  * 看板从主 App 读取的一条食材库存（一次入库批次）。
  *
@@ -40,18 +43,17 @@ sealed class DashboardDataException(
         DashboardDataException("读取主 App 食材数据失败", cause)
 }
 
-/** 将数据层异常转成用户可理解、可行动的提示。 */
-fun Throwable.toDashboardUserMessage(): String {
+/**
+ * 将数据层异常映射为用户提示的字符串资源 id。
+ *
+ * 数据层不直接持有用户可见文案，文案统一收敛在 strings.xml，便于统一改稿与后续多语言。
+ */
+@StringRes
+fun Throwable.toDashboardUserMessageRes(): Int {
     return when (this) {
-        is DashboardDataException.MainAppUnavailable ->
-            "未检测到“冰箱管家”。请先安装主 App，并在主 App 中添加食材后重试。"
-
-        is DashboardDataException.PermissionDenied ->
-            "没有读取主 App 数据的权限。请确认两个 App 使用同一签名安装后重试。"
-
-        is DashboardDataException.QueryFailed ->
-            "读取主 App 食材数据失败。请稍后重试，或重新打开主 App 后再试。"
-
-        else -> "读取数据时发生未知错误，请稍后重试。"
+        is DashboardDataException.MainAppUnavailable -> R.string.dashboard_error_main_missing
+        is DashboardDataException.PermissionDenied -> R.string.dashboard_error_permission
+        is DashboardDataException.QueryFailed -> R.string.dashboard_error_query
+        else -> R.string.dashboard_error_unknown
     }
 }

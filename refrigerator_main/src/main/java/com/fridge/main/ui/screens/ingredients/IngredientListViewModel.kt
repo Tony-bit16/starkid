@@ -1,10 +1,12 @@
 package com.fridge.main.ui.screens.ingredients
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.fridge.main.R
 import com.fridge.main.data.repository.IngredientRepository
 import com.fridge.main.ui.common.UiState
 import com.fridge.main.ui.model.IngredientUiModel
@@ -31,8 +33,10 @@ import kotlinx.coroutines.flow.update
 @OptIn(ExperimentalCoroutinesApi::class)
 class IngredientListViewModel(
     private val repository: IngredientRepository,
+    context: Context,
 ) : ViewModel() {
 
+    private val appContext = context.applicationContext
     private val retrySignal = MutableStateFlow(0)
     private val _isRefreshing = MutableStateFlow(false)
 
@@ -53,7 +57,14 @@ class IngredientListViewModel(
                 .onEach { _isRefreshing.value = false }
                 .catch { error ->
                     _isRefreshing.value = false
-                    emit(UiState.Error(error.toIngredientMessage("读取食材失败，请重试")))
+                    emit(
+                        UiState.Error(
+                            error.toIngredientMessage(
+                                appContext,
+                                appContext.getString(R.string.ingredient_error_load),
+                            ),
+                        ),
+                    )
                 }
         }
         .stateIn(
@@ -75,8 +86,11 @@ class IngredientListViewModel(
     }
 
     companion object {
-        fun factory(repository: IngredientRepository): ViewModelProvider.Factory = viewModelFactory {
-            initializer { IngredientListViewModel(repository) }
+        fun factory(
+            repository: IngredientRepository,
+            context: Context,
+        ): ViewModelProvider.Factory = viewModelFactory {
+            initializer { IngredientListViewModel(repository, context) }
         }
     }
 }

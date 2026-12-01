@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 共享形状与间距尺度：页面优先使用 MaterialTheme.shapes / 这些 token。 -->
+    <dimen name="fridge_shape_extra_small">6dp</dimen>
+    <dimen name="fridge_shape_small">10dp</dimen>
+    <dimen name="fridge_shape_medium">14dp</dimen>
+    <dimen name="fridge_shape_large">18dp</dimen>
+    <dimen name="fridge_shape_extra_large">24dp</dimen>
+
+    <dimen name="fridge_space_2">2dp</dimen>
+    <dimen name="fridge_space_4">4dp</dimen>
+    <dimen name="fridge_space_8">8dp</dimen>
+    <dimen name="fridge_space_10">10dp</dimen>
+    <dimen name="fridge_space_12">12dp</dimen>
+    <dimen name="fridge_space_16">16dp</dimen>
+    <dimen name="fridge_space_20">20dp</dimen>
+    <dimen name="fridge_space_24">24dp</dimen>
+    <dimen name="fridge_space_32">32dp</dimen>
+
+    <dimen name="fridge_card_elevation">1dp</dimen>
+    <dimen name="fridge_screen_padding">16dp</dimen>
+</resources>

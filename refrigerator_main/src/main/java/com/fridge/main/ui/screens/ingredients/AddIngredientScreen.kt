@@ -12,7 +12,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
+import com.fridge.core.R as CoreR
+import com.fridge.main.R
 import com.fridge.main.ui.components.SectionCard
 
 /**
@@ -37,8 +40,8 @@ fun AddIngredientScreen(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(dimensionResource(CoreR.dimen.fridge_screen_padding)),
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(CoreR.dimen.fridge_space_12)),
     ) {
         if (uiState.errorMessage != null) {
             Surface(
@@ -49,7 +52,7 @@ fun AddIngredientScreen(
                 Text(
                     text = uiState.errorMessage,
                     style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(12.dp),
+                    modifier = Modifier.padding(dimensionResource(CoreR.dimen.fridge_space_12)),
                 )
             }
         }
@@ -58,13 +61,13 @@ fun AddIngredientScreen(
             form = uiState.form,
             onFormChange = onFormChange,
             onSubmit = onSave,
-            submitLabel = "保存食材",
+            submitLabel = stringResource(R.string.ingredient_add_submit),
             isSubmitting = uiState.isSaving,
         )
 
-        SectionCard(title = "说明") {
+        SectionCard(title = stringResource(R.string.form_section_note)) {
             Text(
-                text = "保存后会写入本地 Room 数据库；相同名称的食材会归入同一品类，但每次入库保留独立批次与入库时间。",
+                text = stringResource(R.string.ingredient_add_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

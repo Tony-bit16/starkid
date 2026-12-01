@@ -3,6 +3,7 @@ package com.fridge.main.ui.components
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.ui.res.stringResource
 import com.fridge.main.ui.model.FreshnessStatus
 
 /**
@@ -25,7 +26,7 @@ fun FreshnessPill(
         FreshnessStatus.EXPIRED -> MaterialTheme.colorScheme.onErrorContainer
     }
     MetaPill(
-        text = status.label,
+        text = stringResource(status.labelRes),
         containerColor = containerColor,
         contentColor = contentColor,
         modifier = modifier,

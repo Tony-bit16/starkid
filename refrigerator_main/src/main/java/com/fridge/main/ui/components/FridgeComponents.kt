@@ -14,31 +14,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.unit.dp
-
-/**
- * 骨架阶段说明条。
- *
- * 用于明确标注“静态占位数据 / 待接入模块”，避免演示数据被误认为真实数据。
- */
-@Composable
-fun SkeletonBanner(
-    text: String,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.secondaryContainer,
-        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        shape = RoundedCornerShape(0.dp),
-    ) {
-        Text(
-            text = text,
-            style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-        )
-    }
-}
+import androidx.compose.ui.res.dimensionResource
+import com.fridge.core.R as CoreR
 
 /** 带标题的白色内容卡片。 */
 @Composable
@@ -50,12 +27,16 @@ fun SectionCard(
     Card(
         modifier = modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = dimensionResource(CoreR.dimen.fridge_card_elevation),
+        ),
         shape = MaterialTheme.shapes.large,
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.padding(dimensionResource(CoreR.dimen.fridge_space_16)),
+            verticalArrangement = Arrangement.spacedBy(
+                dimensionResource(CoreR.dimen.fridge_space_10),
+            ),
         ) {
             Text(
                 text = title,
@@ -106,7 +87,10 @@ fun MetaPill(
         Text(
             text = text,
             style = MaterialTheme.typography.labelSmall,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            modifier = Modifier.padding(
+                horizontal = dimensionResource(CoreR.dimen.fridge_space_10),
+                vertical = dimensionResource(CoreR.dimen.fridge_space_4),
+            ),
         )
     }
 }

@@ -12,9 +12,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import com.fridge.main.R
+import com.fridge.core.R as CoreR
 
 /**
  * 通用加载态布局。
@@ -25,21 +28,25 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun LoadingStateLayout(
     modifier: Modifier = Modifier,
-    message: String = "正在加载…",
+    message: String? = null,
 ) {
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 32.dp),
+            .padding(
+                horizontal = dimensionResource(CoreR.dimen.fridge_space_32),
+            ),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         CircularProgressIndicator()
         Text(
-            text = message,
+            text = message ?: stringResource(CoreR.string.common_loading),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 16.dp),
+            modifier = Modifier.padding(
+                top = dimensionResource(CoreR.dimen.fridge_space_16),
+            ),
         )
     }
 }
@@ -61,13 +68,15 @@ fun EmptyStateLayout(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 32.dp),
+            .padding(
+                horizontal = dimensionResource(CoreR.dimen.fridge_space_32),
+            ),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Text(
             // 装饰符号不进入无障碍朗读，标题与说明才是有效信息。
-            text = "○",
+            text = stringResource(R.string.state_empty_glyph),
             style = MaterialTheme.typography.displaySmall,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.clearAndSetSemantics {},
@@ -75,19 +84,25 @@ fun EmptyStateLayout(
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(top = 12.dp),
+            modifier = Modifier.padding(
+                top = dimensionResource(CoreR.dimen.fridge_space_12),
+            ),
         )
         Text(
             text = message,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 8.dp),
+            modifier = Modifier.padding(
+                top = dimensionResource(CoreR.dimen.fridge_space_8),
+            ),
         )
         if (actionLabel != null && onAction != null) {
             OutlinedButton(
                 onClick = onAction,
-                modifier = Modifier.padding(top = 20.dp),
+                modifier = Modifier.padding(
+                    top = dimensionResource(CoreR.dimen.fridge_space_20),
+                ),
             ) {
                 Text(actionLabel)
             }
@@ -105,38 +120,46 @@ fun ErrorStateLayout(
     message: String,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
-    title: String = "加载失败",
+    title: String? = null,
 ) {
     Column(
         modifier = modifier
             .fillMaxSize()
-            .padding(horizontal = 32.dp),
+            .padding(
+                horizontal = dimensionResource(CoreR.dimen.fridge_space_32),
+            ),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Text(
-            text = "！",
+            text = stringResource(R.string.state_error_glyph),
             style = MaterialTheme.typography.displaySmall,
             color = MaterialTheme.colorScheme.error,
             modifier = Modifier.clearAndSetSemantics {},
         )
         Text(
-            text = title,
+            text = title ?: stringResource(CoreR.string.error_load_failed),
             style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(top = 12.dp),
+            modifier = Modifier.padding(
+                top = dimensionResource(CoreR.dimen.fridge_space_12),
+            ),
         )
         Text(
             text = message,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 8.dp),
+            modifier = Modifier.padding(
+                top = dimensionResource(CoreR.dimen.fridge_space_8),
+            ),
         )
         Button(
             onClick = onRetry,
-            modifier = Modifier.padding(top = 20.dp),
+            modifier = Modifier.padding(
+                top = dimensionResource(CoreR.dimen.fridge_space_20),
+            ),
         ) {
-            Text("重试")
+            Text(stringResource(CoreR.string.common_retry))
         }
     }
 }

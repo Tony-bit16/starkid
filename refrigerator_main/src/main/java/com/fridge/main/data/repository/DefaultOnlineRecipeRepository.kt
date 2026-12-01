@@ -1,7 +1,7 @@
 package com.fridge.main.data.repository
 
-import com.fridge.main.data.remote.BaseRemoteDataSource
-import com.fridge.main.data.remote.NetworkResult
+import com.fridge.core.network.BaseRemoteDataSource
+import com.fridge.core.network.NetworkResult
 import com.fridge.main.data.remote.recipe.OnlineRecipe
 import com.fridge.main.data.remote.recipe.RecipeApi
 import com.fridge.main.data.remote.recipe.toOnlineRecipe

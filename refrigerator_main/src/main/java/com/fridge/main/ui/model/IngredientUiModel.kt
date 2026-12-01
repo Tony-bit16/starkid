@@ -1,12 +1,13 @@
 package com.fridge.main.ui.model
 
+import androidx.annotation.StringRes
+import com.fridge.core.domain.date.ExpiryDates
+import com.fridge.core.format.formatQuantity as formatCoreQuantity
+import com.fridge.main.R
 import com.fridge.main.data.local.entity.Ingredient
 import com.fridge.main.domain.expiry.ExpiryCalculator
-import java.math.BigDecimal
-import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 
 /**
  * 食材列表/详情页的展示模型。
@@ -37,13 +38,19 @@ data class IngredientUiModel(
             else -> FreshnessStatus.FRESH
         }
 
-    val expiryLabel: String
+    /** 到期文案的资源 id；UI 层用 `stringResource(expiryLabelRes, expiryLabelDays)` 渲染。 */
+    @get:StringRes
+    val expiryLabelRes: Int
         get() = when {
-            daysLeft > 1 -> "还剩 $daysLeft 天"
-            daysLeft == 1 -> "明天到期"
-            daysLeft == 0 -> "今天到期"
-            else -> "已过期 ${-daysLeft} 天"
+            daysLeft > 1 -> R.string.ingredient_expiry_days_left
+            daysLeft == 1 -> R.string.ingredient_expiry_tomorrow
+            daysLeft == 0 -> R.string.ingredient_expiry_today
+            else -> R.string.ingredient_expiry_overdue
         }
+
+    /** [expiryLabelRes] 对应的天数参数；“明天/今天到期”没有占位符，多余参数会被格式化器忽略。 */
+    val expiryLabelDays: Int
+        get() = if (daysLeft > 1) daysLeft else -daysLeft
 }
 
 /**
@@ -54,9 +61,6 @@ data class IngredientUiModel(
  */
 fun Ingredient.toUiModel(today: LocalDate = LocalDate.now()): IngredientUiModel {
     val zoneId = ZoneId.systemDefault()
-    val storedDate = Instant.ofEpochMilli(storedAt)
-        .atZone(zoneId)
-        .toLocalDate()
     val expiryDate = ExpiryCalculator.expiryDate(
         storedAt = storedAt,
         shelfLifeDays = shelfLifeDays,
@@ -75,17 +79,14 @@ fun Ingredient.toUiModel(today: LocalDate = LocalDate.now()): IngredientUiModel 
         name = name,
         category = category,
         storedAtMillis = storedAt,
-        storedAtLabel = storedDate.format(DATE_FORMAT),
+        storedAtLabel = ExpiryDates.formatIsoDate(storedAt, zoneId),
         shelfLifeDays = shelfLifeDays,
         quantity = quantity,
         unit = unit,
-        expiryDateLabel = expiryDate.format(DATE_FORMAT),
+        expiryDateLabel = ExpiryDates.formatIsoDate(expiryDate),
         daysLeft = daysLeft,
     )
 }
 
-/** 数量展示：去掉无意义的尾随 0，同时保留 0.5 这类小数。 */
-fun formatQuantity(value: Double): String =
-    BigDecimal.valueOf(value).stripTrailingZeros().toPlainString()
-
-private val DATE_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
+/** 数量展示：兼容旧调用，实际格式化规则由 `:core` 统一维护。 */
+fun formatQuantity(value: Double): String = formatCoreQuantity(value)

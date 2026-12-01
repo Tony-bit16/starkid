@@ -1,10 +1,12 @@
 package com.fridge.main.ui.screens.recipes
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.fridge.main.R
 import com.fridge.main.data.repository.IngredientRepository
 import com.fridge.main.data.repository.RecipeRepository
 import com.fridge.main.domain.matching.RecipeMatchResult
@@ -59,8 +61,10 @@ class RecipeDetailViewModel(
     private val repository: RecipeRepository,
     private val ingredientRepository: IngredientRepository,
     private val recipeId: Long,
+    context: Context,
 ) : ViewModel() {
 
+    private val appContext = context.applicationContext
     private val retrySignal = MutableStateFlow(0)
     private val actionState = MutableStateFlow(ActionState())
 
@@ -85,9 +89,9 @@ class RecipeDetailViewModel(
                     )
                 } else {
                     DetailData(
-                        content = UiState.Success(recipe.toUiModel()),
+                        content = UiState.Success(recipe.toUiModel(appContext)),
                         match = RecipeMatcher.evaluate(
-                            recipe = recipe.toMatchableRecipe(),
+                            recipe = recipe.toMatchableRecipe(appContext),
                             availableTypeIds = availableTypeIds,
                             availableNames = availableNames,
                         ),
@@ -98,7 +102,12 @@ class RecipeDetailViewModel(
             }.catch { error ->
                 emit(
                     DetailData(
-                        content = UiState.Error(error.toRecipeMessage("读取菜谱失败，请重试")),
+                        content = UiState.Error(
+                            error.toRecipeMessage(
+                                appContext,
+                                appContext.getString(R.string.recipe_error_load),
+                            ),
+                        ),
                     ),
                 )
             }
@@ -162,7 +171,7 @@ class RecipeDetailViewModel(
         val current = uiState.value
         if (current.isSaving || current.isDeleting) return
 
-        val validated = current.form.validated()
+        val validated = current.form.validated(appContext)
         if (validated.hasErrors) {
             actionState.update { it.copy(form = validated, errorMessage = null) }
             return
@@ -188,7 +197,10 @@ class RecipeDetailViewModel(
                     actionState.update {
                         it.copy(
                             isSaving = false,
-                            errorMessage = error.toRecipeMessage("保存失败，请重试"),
+                            errorMessage = error.toRecipeMessage(
+                                appContext,
+                                appContext.getString(R.string.recipe_error_save),
+                            ),
                         )
                     }
                 },
@@ -210,7 +222,10 @@ class RecipeDetailViewModel(
                     actionState.update {
                         it.copy(
                             isDeleting = false,
-                            errorMessage = error.toRecipeMessage("删除失败，请重试"),
+                            errorMessage = error.toRecipeMessage(
+                                appContext,
+                                appContext.getString(R.string.recipe_error_delete),
+                            ),
                         )
                     }
                 },
@@ -248,12 +263,14 @@ class RecipeDetailViewModel(
             recipeRepository: RecipeRepository,
             ingredientRepository: IngredientRepository,
             recipeId: Long,
+            context: Context,
         ): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 RecipeDetailViewModel(
                     repository = recipeRepository,
                     ingredientRepository = ingredientRepository,
                     recipeId = recipeId,
+                    context = context,
                 )
             }
         }

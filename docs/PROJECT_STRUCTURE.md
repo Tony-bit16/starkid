@@ -4,7 +4,7 @@
 Fridge/
 ├─ README.md                          # 项目说明、构建方式、当前范围
 ├─ build.gradle.kts                   # 根构建脚本，只声明插件版本
-├─ settings.gradle.kts                # 仓库配置 + 两个 application 模块
+├─ settings.gradle.kts                # 仓库配置 + 两个 application 模块 + core library
 ├─ gradle.properties                  # AndroidX / Gradle JVM 参数
 ├─ gradlew / gradlew.bat              # Gradle Wrapper
 ├─ gradle/
@@ -19,6 +19,21 @@ Fridge/
 │  ├─ MVVM_LAYER_DESIGN.md            # Entity/Dao/Repository/ViewModel 契约
 │  ├─ UI_PROTOTYPE.md                 # 12 个页面布局、交互、状态与跳转
 │  └─ PROJECT_STRUCTURE.md            # 本文件
+│
+├─ core/                              # 共享 Android library：com.fridge.core
+│  ├─ build.gradle.kts                # Compose/core-ktx/coroutines/Retrofit/Gson/MPAndroidChart(api)
+│  └─ src/main/
+│     ├─ java/com/fridge/core/
+│     │  ├─ chart/ChartStyles.kt      # 饼图/折线统一样式、色板、整数格式化器
+│     │  ├─ domain/date/ExpiryDates.kt# 本地日历日到期计算
+│     │  ├─ error/AppErrorReporter.kt # 统一错误上报入口
+│     │  ├─ error/DataErrorMapper.kt  # 异常→@StringRes 用户文案映射
+│     │  ├─ format/NumberFormats.kt   # 数量格式化
+│     │  ├─ io/DownloadFiles.kt       # 缓存写入/MediaStore 发布/查看器打开
+│     │  ├─ network/NetworkResult.kt  # NetworkResult + BaseRemoteDataSource
+│     │  ├─ permission/NotificationPermissions.kt
+│     │  └─ ui/theme/FridgeBaseTheme.kt
+│     └─ res/values/                  # 共享 colors（含 chart_*）/dimens/strings
 │
 ├─ refrigerator_main/                 # 主 App：冰箱管家
 │  ├─ build.gradle.kts                # com.fridge.main，Compose + Room + KSP

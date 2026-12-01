@@ -55,6 +55,8 @@ kotlin {
 }
 
 dependencies {
+    // 与主 App 共用主题、日期口径与基础资源；业务代码仍保持独立。
+    implementation(project(":core"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)

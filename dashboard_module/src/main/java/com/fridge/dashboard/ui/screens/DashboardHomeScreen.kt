@@ -26,8 +26,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
+import com.fridge.core.R as CoreR
+import com.fridge.dashboard.R
 import com.fridge.dashboard.data.model.DashboardIngredient
 import com.fridge.dashboard.data.provider.IngredientProviderContract
 import com.fridge.dashboard.ui.charts.CategoryPieChart
@@ -58,7 +61,7 @@ fun DashboardHomeScreen(
 ) {
     Column(modifier = modifier.fillMaxSize()) {
         DashboardDemoBanner(
-            text = "数据来自主 App 的只读 ContentProvider · 分类占比按库存条目统计；CSV 支持导出",
+            text = stringResource(R.string.dashboard_banner),
         )
         if (isRefreshing) {
             LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
@@ -87,15 +90,15 @@ private fun DashboardContent(
 ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(dimensionResource(CoreR.dimen.fridge_space_16)),
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(CoreR.dimen.fridge_space_12)),
     ) {
         item { StatsRow(stats = content.stats) }
         item { StatsNote() }
         item { CategoryChartCard(stats = content.stats) }
         item { ExpiryTrendCard(stats = content.stats) }
         item { DataSourceCard() }
-        item { SectionTitle("食材明细") }
+        item { SectionTitle(stringResource(R.string.dashboard_section_ingredients)) }
 
         items(content.ingredients, key = { it.id }) { ingredient ->
             IngredientCard(ingredient = ingredient)
@@ -109,14 +112,14 @@ private fun DashboardContent(
             ) {
                 if (isExporting) {
                     CircularProgressIndicator(
-                        modifier = Modifier.size(18.dp),
-                        strokeWidth = 2.dp,
+                        modifier = Modifier.size(dimensionResource(CoreR.dimen.fridge_shape_large)),
+                        strokeWidth = dimensionResource(CoreR.dimen.fridge_space_2),
                         color = MaterialTheme.colorScheme.onPrimary,
                     )
-                    Spacer(modifier = Modifier.size(8.dp))
-                    Text("正在导出…")
+                    Spacer(modifier = Modifier.size(dimensionResource(CoreR.dimen.fridge_space_8)))
+                    Text(stringResource(R.string.dashboard_refreshing))
                 } else {
-                    Text("导出数据（CSV）")
+                    Text(stringResource(R.string.dashboard_export_button))
                 }
             }
         }
@@ -126,13 +129,13 @@ private fun DashboardContent(
                 onClick = onOpenExportPage,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("查看导出字段说明")
+                Text(stringResource(R.string.dashboard_export_fields_link))
             }
         }
 
         item {
             Text(
-                text = "CSV 会保存到公共下载目录（Downloads/Fridge）；数据刷新后图表与趋势会同步更新。",
+                text = stringResource(R.string.dashboard_export_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -144,23 +147,23 @@ private fun DashboardContent(
 private fun StatsRow(stats: DashboardStats) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(dimensionResource(CoreR.dimen.fridge_space_8)),
     ) {
         MetricCard(
             value = stats.totalCount.toString(),
-            label = "总食材数",
+            label = stringResource(R.string.dashboard_metric_total),
             accent = MaterialTheme.colorScheme.primary,
             modifier = Modifier.weight(1f),
         )
         MetricCard(
             value = stats.expiringCount.toString(),
-            label = "临期",
+            label = stringResource(R.string.dashboard_metric_expiring),
             accent = MaterialTheme.colorScheme.secondary,
             modifier = Modifier.weight(1f),
         )
         MetricCard(
             value = stats.expiredCount.toString(),
-            label = "已过期",
+            label = stringResource(R.string.dashboard_metric_expired),
             accent = MaterialTheme.colorScheme.error,
             modifier = Modifier.weight(1f),
         )
@@ -170,7 +173,7 @@ private fun StatsRow(stats: DashboardStats) {
 @Composable
 private fun StatsNote() {
     Text(
-        text = "统计口径：库存条目数；到期前 3 天记为临期。",
+        text = stringResource(R.string.dashboard_stats_note),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -179,12 +182,15 @@ private fun StatsNote() {
 @Composable
 private fun CategoryChartCard(stats: DashboardStats) {
     ChartCard(
-        title = "分类库存占比",
-        subtitle = "按库存条目数统计，共 ${stats.totalCount} 条",
+        title = stringResource(R.string.dashboard_category_title),
+        subtitle = stringResource(R.string.dashboard_category_subtitle, stats.totalCount),
     ) {
         BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             // 图表高度随屏宽变化，窄屏不挤压卡片，平板不显得过矮。
-            val chartHeight = (maxWidth * 0.72f).coerceIn(220.dp, 340.dp)
+            val chartHeight = (maxWidth * 0.72f).coerceIn(
+                dimensionResource(R.dimen.dashboard_pie_height_min),
+                dimensionResource(R.dimen.dashboard_pie_height_max),
+            )
             CategoryPieChart(
                 stats = stats.categories,
                 modifier = Modifier
@@ -199,11 +205,11 @@ private fun CategoryChartCard(stats: DashboardStats) {
 private fun ExpiryTrendCard(stats: DashboardStats) {
     val total = stats.trend.sumOf { it.count }
     ChartCard(
-        title = "未来 7 天过期趋势",
+        title = stringResource(R.string.dashboard_trend_title),
         subtitle = if (total > 0) {
-            "按到期日期统计，共 $total 条；数字为每日到期条目数"
+            stringResource(R.string.dashboard_trend_subtitle_count, total)
         } else {
-            "按到期日期统计未来 7 天到期的库存条目"
+            stringResource(R.string.dashboard_trend_subtitle_empty)
         },
     ) {
         if (total == 0) {
@@ -211,28 +217,31 @@ private fun ExpiryTrendCard(stats: DashboardStats) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(150.dp),
+                    .height(dimensionResource(R.dimen.dashboard_trend_empty_height)),
                 contentAlignment = Alignment.Center,
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = "○",
+                        text = stringResource(R.string.dashboard_glyph_empty),
                         style = MaterialTheme.typography.headlineMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
                     Text(
-                        text = "未来 7 天暂无即将到期的食材",
+                        text = stringResource(R.string.dashboard_trend_empty),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
-                        modifier = Modifier.padding(top = 8.dp),
+                        modifier = Modifier.padding(top = dimensionResource(CoreR.dimen.fridge_space_8)),
                     )
                 }
             }
         } else {
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                 // 横屏/平板时限制最大高度，避免折线图把首屏撑得过长。
-                val chartHeight = (maxWidth * 0.46f).coerceIn(190.dp, 280.dp)
+                val chartHeight = (maxWidth * 0.46f).coerceIn(
+                    dimensionResource(R.dimen.dashboard_trend_height_min),
+                    dimensionResource(R.dimen.dashboard_trend_height_max),
+                )
                 ExpiringTrendChart(
                     points = stats.trend,
                     modifier = Modifier
@@ -249,7 +258,7 @@ private fun SectionTitle(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleMedium,
-        modifier = Modifier.padding(top = 4.dp),
+        modifier = Modifier.padding(top = dimensionResource(CoreR.dimen.fridge_space_4)),
     )
 }
 
@@ -259,11 +268,13 @@ private fun IngredientCard(ingredient: DashboardIngredient) {
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = dimensionResource(CoreR.dimen.fridge_card_elevation),
+        ),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.padding(dimensionResource(CoreR.dimen.fridge_space_16)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(CoreR.dimen.fridge_space_4)),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -279,12 +290,16 @@ private fun IngredientCard(ingredient: DashboardIngredient) {
                 )
             }
             Text(
-                text = "分类：${ingredient.category} · 入库：${ingredient.storedAtLabel}",
+                text = stringResource(
+                    R.string.dashboard_ingredient_meta,
+                    ingredient.category,
+                    ingredient.storedAtLabel,
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
-                text = "保质期：${ingredient.shelfLifeDays} 天",
+                text = stringResource(R.string.dashboard_ingredient_shelf, ingredient.shelfLifeDays),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -298,27 +313,35 @@ private fun DataSourceCard() {
         modifier = Modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = dimensionResource(CoreR.dimen.fridge_card_elevation),
+        ),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.padding(dimensionResource(CoreR.dimen.fridge_space_16)),
+            verticalArrangement = Arrangement.spacedBy(
+                dimensionResource(CoreR.dimen.fridge_shape_extra_small),
+            ),
         ) {
-            Text(text = "数据来源", style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = stringResource(R.string.dashboard_data_source_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
             Text(
                 text = IngredientProviderContract.CONTENT_URI.toString(),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.primary,
             )
             Text(
-                text = "通过主 App 的只读 ContentProvider + signature 权限读取；" +
-                    "不直接打开主 App 私有数据库。",
+                text = stringResource(R.string.dashboard_data_source_desc),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = dimensionResource(CoreR.dimen.fridge_space_4)),
+            )
             Text(
-                text = "分类占比按库存条目数计算，不把不同单位的数量直接相加。",
+                text = stringResource(R.string.dashboard_data_source_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

@@ -25,5 +25,7 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Fridge"
+// 两个独立 APK 共用的主题、日期口径、权限判断与基础资源。
+include(":core")
 include(":refrigerator_main")
 include(":dashboard_module")

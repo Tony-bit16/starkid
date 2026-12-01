@@ -12,7 +12,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
+import com.fridge.core.R as CoreR
+import com.fridge.main.R
 import com.fridge.main.ui.components.SectionCard
 
 /**
@@ -37,8 +40,8 @@ fun AddRecipeScreen(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(dimensionResource(CoreR.dimen.fridge_screen_padding)),
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(CoreR.dimen.fridge_space_12)),
     ) {
         if (uiState.errorMessage != null) {
             Surface(
@@ -49,7 +52,7 @@ fun AddRecipeScreen(
                 Text(
                     text = uiState.errorMessage,
                     style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(12.dp),
+                    modifier = Modifier.padding(dimensionResource(CoreR.dimen.fridge_space_12)),
                 )
             }
         }
@@ -58,13 +61,13 @@ fun AddRecipeScreen(
             form = uiState.form,
             onFormChange = onFormChange,
             onSubmit = onSave,
-            submitLabel = "保存菜谱",
+            submitLabel = stringResource(R.string.recipe_add_submit),
             isSubmitting = uiState.isSaving,
         )
 
-        SectionCard(title = "说明") {
+        SectionCard(title = stringResource(R.string.form_section_note)) {
             Text(
-                text = "菜谱会保存到本地 Room 数据库；所需食材关联到食材品类，而不是某一批库存，因此菜谱可以先于库存存在。",
+                text = stringResource(R.string.recipe_add_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

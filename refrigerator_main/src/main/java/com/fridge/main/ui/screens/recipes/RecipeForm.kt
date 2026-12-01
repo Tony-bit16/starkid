@@ -18,8 +18,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
+import com.fridge.core.R as CoreR
+import com.fridge.main.R
 import com.fridge.main.ui.components.SectionCard
 
 /**
@@ -40,16 +43,16 @@ fun RecipeForm(
 ) {
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(CoreR.dimen.fridge_space_12)),
     ) {
-        SectionCard(title = "基本信息") {
+        SectionCard(title = stringResource(R.string.form_section_basic_info)) {
             OutlinedTextField(
                 value = form.name,
                 onValueChange = { value ->
                     onFormChange(form.copy(name = value, nameError = null))
                 },
-                label = { Text("菜名") },
-                placeholder = { Text("例如：番茄炒蛋") },
+                label = { Text(stringResource(R.string.recipe_form_name_label)) },
+                placeholder = { Text(stringResource(R.string.recipe_form_name_placeholder)) },
                 singleLine = true,
                 isError = form.nameError != null,
                 supportingText = form.nameError?.let { { Text(it) } },
@@ -57,7 +60,7 @@ fun RecipeForm(
             )
         }
 
-        SectionCard(title = "所需食材") {
+        SectionCard(title = stringResource(R.string.recipe_section_ingredients)) {
             if (form.ingredientsError != null) {
                 Text(
                     text = form.ingredientsError,
@@ -105,24 +108,24 @@ fun RecipeForm(
                 enabled = form.ingredients.size < MAX_INGREDIENT_ROWS,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("添加食材")
+                Text(stringResource(R.string.recipe_form_add_ingredient))
             }
 
             Text(
-                text = "食材名称会与食材库中的同名品类自动关联；暂无库存的食材也可以先写进菜谱。",
+                text = stringResource(R.string.recipe_form_ingredients_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
 
-        SectionCard(title = "做法") {
+        SectionCard(title = stringResource(R.string.recipe_section_steps)) {
             OutlinedTextField(
                 value = form.steps,
                 onValueChange = { value ->
                     onFormChange(form.copy(steps = value, stepsError = null))
                 },
-                label = { Text("步骤") },
-                placeholder = { Text("每行一步，例如：\n鸡蛋打散，加少许盐\n热锅下油，倒入蛋液炒熟") },
+                label = { Text(stringResource(R.string.recipe_form_steps_label)) },
+                placeholder = { Text(stringResource(R.string.recipe_form_steps_placeholder)) },
                 minLines = 5,
                 maxLines = 10,
                 isError = form.stepsError != null,
@@ -130,7 +133,7 @@ fun RecipeForm(
                 modifier = Modifier.fillMaxWidth(),
             )
             Text(
-                text = "每行保存为一个步骤，保存时自动忽略空行。",
+                text = stringResource(R.string.recipe_form_steps_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -144,9 +147,9 @@ fun RecipeForm(
             if (isSubmitting) {
                 CircularProgressIndicator(
                     modifier = Modifier
-                        .padding(end = 8.dp)
-                        .size(16.dp),
-                    strokeWidth = 2.dp,
+                        .padding(end = dimensionResource(CoreR.dimen.fridge_space_8))
+                        .size(dimensionResource(CoreR.dimen.fridge_space_16)),
+                    strokeWidth = dimensionResource(CoreR.dimen.fridge_space_2),
                 )
             }
             Text(submitLabel)
@@ -158,7 +161,7 @@ fun RecipeForm(
                 enabled = !isSubmitting,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("取消")
+                Text(stringResource(CoreR.string.common_cancel))
             }
         }
     }
@@ -180,29 +183,29 @@ private fun IngredientRow(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(dimensionResource(CoreR.dimen.fridge_space_12)),
+            verticalArrangement = Arrangement.spacedBy(dimensionResource(CoreR.dimen.fridge_space_8)),
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = "食材 ${index + 1}",
+                    text = stringResource(R.string.recipe_form_ingredient_index, index + 1),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                 )
                 TextButton(onClick = onRemove, enabled = canRemove) {
-                    Text("移除")
+                    Text(stringResource(R.string.recipe_form_remove))
                 }
             }
 
             OutlinedTextField(
                 value = ingredient.name,
                 onValueChange = onNameChange,
-                label = { Text("食材名称") },
-                placeholder = { Text("例如：番茄") },
+                label = { Text(stringResource(R.string.recipe_form_ingredient_name_label)) },
+                placeholder = { Text(stringResource(R.string.recipe_form_ingredient_name_placeholder)) },
                 singleLine = true,
                 isError = ingredient.nameError != null,
                 supportingText = ingredient.nameError?.let { { Text(it) } },
@@ -211,13 +214,13 @@ private fun IngredientRow(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(CoreR.dimen.fridge_space_12)),
             ) {
                 OutlinedTextField(
                     value = ingredient.quantity,
                     onValueChange = onQuantityChange,
-                    label = { Text("用量") },
-                    placeholder = { Text("例如：2") },
+                    label = { Text(stringResource(R.string.recipe_form_quantity_label)) },
+                    placeholder = { Text(stringResource(R.string.recipe_form_quantity_placeholder)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     isError = ingredient.quantityError != null,
@@ -227,8 +230,8 @@ private fun IngredientRow(
                 OutlinedTextField(
                     value = ingredient.unit,
                     onValueChange = onUnitChange,
-                    label = { Text("单位") },
-                    placeholder = { Text("个 / 克 / 勺") },
+                    label = { Text(stringResource(R.string.recipe_form_unit_label)) },
+                    placeholder = { Text(stringResource(R.string.recipe_form_unit_placeholder)) },
                     singleLine = true,
                     isError = ingredient.unitError != null,
                     supportingText = ingredient.unitError?.let { { Text(it) } },

@@ -1,41 +1,36 @@
 package com.fridge.dashboard.ui.charts
 
-import android.graphics.Color
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import com.fridge.core.R as CoreR
+import com.fridge.core.chart.ChartStyles
 import com.fridge.dashboard.R
 import com.fridge.dashboard.ui.model.CategoryStat
 import com.fridge.dashboard.ui.model.TrendPoint
 import com.github.mikephil.charting.charts.LineChart
 import com.github.mikephil.charting.charts.PieChart
-import com.github.mikephil.charting.components.XAxis
 import com.github.mikephil.charting.data.Entry
 import com.github.mikephil.charting.data.LineData
 import com.github.mikephil.charting.data.LineDataSet
 import com.github.mikephil.charting.data.PieData
 import com.github.mikephil.charting.data.PieDataSet
 import com.github.mikephil.charting.data.PieEntry
-import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
-import com.github.mikephil.charting.formatter.ValueFormatter
-import kotlin.math.roundToInt
 
 /**
  * 食材分类占比饼图（MPAndroidChart）。
  *
  * 每个扇区直接标注“分类名称 + 库存条目数”，中心显示总条目数。
- * 分类统计口径与主页指标卡一致，均为库存条目数，而不是不同单位的数量之和。
+ * 基础样式统一走 core 的 [ChartStyles]，这里只组装看板自己的数据集与文案。
  */
 @Composable
 fun CategoryPieChart(
     stats: List<CategoryStat>,
-    modifier: Modifier = Modifier.fillMaxWidth().height(240.dp),
+    modifier: Modifier = Modifier.fillMaxWidth(),
 ) {
     val textColor = MaterialTheme.colorScheme.onSurface.toArgb()
     AndroidView(
@@ -51,40 +46,21 @@ fun CategoryPieChart(
     )
 }
 
+/** 绑定饼图数据；无数据文案与色板分别来自 strings.xml 与 core colors。 */
 private fun bindPieChart(chart: PieChart, stats: List<CategoryStat>, textColor: Int) {
-    chart.description.isEnabled = false
-    chart.setUsePercentValues(false)
-    chart.setDrawEntryLabels(true)
-    chart.setEntryLabelColor(textColor)
-    chart.setEntryLabelTextSize(10f)
-    chart.setHoleColor(Color.TRANSPARENT)
-    chart.setHoleRadius(52f)
-    chart.setTransparentCircleRadius(58f)
-    chart.centerText = "总计\n${stats.sumOf { it.count }} 条"
-    chart.setCenterTextSize(15f)
-    chart.setCenterTextColor(textColor)
-    // 扇区文字已带分类名与数量，关闭图例避免重复信息挤占空间。
-    chart.legend.isEnabled = false
-    chart.setTouchEnabled(false)
-    chart.setRotationEnabled(false)
-    chart.isHighlightPerTapEnabled = false
-    chart.setExtraOffsets(6f, 6f, 6f, 6f)
-    chart.setNoDataText("暂无分类数据")
-
-    val colors = intArrayOf(
-        ContextCompat.getColor(chart.context, R.color.chart_green),
-        ContextCompat.getColor(chart.context, R.color.chart_orange),
-        ContextCompat.getColor(chart.context, R.color.chart_blue),
-        ContextCompat.getColor(chart.context, R.color.chart_red),
-        ContextCompat.getColor(chart.context, R.color.chart_gray),
-        ContextCompat.getColor(chart.context, R.color.chart_teal),
-        ContextCompat.getColor(chart.context, R.color.chart_purple),
-        ContextCompat.getColor(chart.context, R.color.chart_brown),
-        ContextCompat.getColor(chart.context, R.color.chart_yellow),
+    ChartStyles.applyPieBase(
+        chart = chart,
+        textColor = textColor,
+        noDataText = chart.context.getString(R.string.dashboard_chart_no_category),
     )
+    chart.centerText = chart.context.getString(
+        R.string.dashboard_chart_center_total,
+        stats.sumOf { it.count },
+    )
+
     val entries = stats.map { PieEntry(it.count.toFloat(), "${it.name} ${it.count}") }
     val dataSet = PieDataSet(entries, "").apply {
-        setColors(*colors)
+        setColors(*ChartStyles.palette(chart.context))
         sliceSpace = 2f
         selectionShift = 5f
         // 扇区标签已经包含数量，不再在扇区内部重复绘制数值。
@@ -97,12 +73,12 @@ private fun bindPieChart(chart: PieChart, stats: List<CategoryStat>, textColor: 
 /**
  * 近 7 天临期食材数量折线图（MPAndroidChart）。
  *
- * 横轴标签由 [TrendPoint.label] 提供，纵轴从 0 开始，避免视觉上夸大波动。
+ * 横轴标签由 [TrendPoint.label] 提供，纵轴从 0 开始（core 统一配置），避免视觉上夸大波动。
  */
 @Composable
 fun ExpiringTrendChart(
     points: List<TrendPoint>,
-    modifier: Modifier = Modifier.fillMaxWidth().height(220.dp),
+    modifier: Modifier = Modifier.fillMaxWidth(),
 ) {
     val textColor = MaterialTheme.colorScheme.onSurface.toArgb()
     AndroidView(
@@ -118,64 +94,40 @@ fun ExpiringTrendChart(
     )
 }
 
+/** 绑定折线数据；坐标轴/格式化器由 core 统一配置并返回复用。 */
 private fun bindTrendChart(chart: LineChart, points: List<TrendPoint>, textColor: Int) {
-    chart.description.isEnabled = false
-    chart.legend.isEnabled = false
-    chart.setTouchEnabled(false)
-    chart.setScaleEnabled(false)
-    chart.setPinchZoom(false)
-    chart.isDoubleTapToZoomEnabled = false
-    chart.setNoDataText("暂无趋势数据")
-    chart.setExtraOffsets(4f, 8f, 12f, 8f)
+    val intFormatter = ChartStyles.applyLineBase(
+        chart = chart,
+        textColor = textColor,
+        noDataText = chart.context.getString(R.string.dashboard_chart_no_trend),
+        labels = points.map { it.label },
+    )
 
-    val intFormatter = object : ValueFormatter() {
-        override fun getFormattedValue(value: Float): String = value.roundToInt().toString()
-    }
-
-    chart.axisRight.isEnabled = false
-    chart.axisLeft.axisMinimum = 0f
-    chart.axisLeft.granularity = 1f
-    chart.axisLeft.textColor = textColor
-    chart.axisLeft.textSize = 10f
-    chart.axisLeft.setDrawAxisLine(false)
-    chart.axisLeft.gridColor = 0x22000000
-    chart.axisLeft.valueFormatter = intFormatter
-
-    chart.xAxis.position = XAxis.XAxisPosition.BOTTOM
-    chart.xAxis.setDrawGridLines(false)
-    chart.xAxis.setDrawAxisLine(false)
-    chart.xAxis.granularity = 1f
-    chart.xAxis.labelCount = points.size
-    chart.xAxis.textColor = textColor
-    chart.xAxis.textSize = 10f
-    chart.xAxis.setAvoidFirstLastClipping(true)
-    chart.xAxis.valueFormatter = IndexAxisValueFormatter(points.map { it.label }.toTypedArray())
-
-    val lineColor = ContextCompat.getColor(chart.context, R.color.chart_orange)
+    val lineColor = ContextCompat.getColor(chart.context, CoreR.color.chart_orange)
     val entries = points.mapIndexed { index, point ->
         Entry(index.toFloat(), point.count.toFloat())
     }
-    val dataSet = LineDataSet(entries, "到期条目数").apply {
+    val dataSet = LineDataSet(entries, chart.context.getString(R.string.dashboard_chart_series_expiry)).apply {
         color = lineColor
         setCircleColor(lineColor)
-        lineWidth = 2.5f
-        circleRadius = 4f
+        lineWidth = ChartStyles.LINE_WIDTH
+        circleRadius = ChartStyles.CIRCLE_RADIUS
         setDrawCircleHole(true)
-        circleHoleColor = Color.WHITE
+        circleHoleColor = ContextCompat.getColor(chart.context, CoreR.color.fridge_white)
         // 每个数据点直接显示具体数值，满足“标注每日具体数值”。
         setDrawValues(true)
         valueTextColor = textColor
-        valueTextSize = 10f
+        valueTextSize = ChartStyles.TEXT_SIZE_LABEL
         valueFormatter = intFormatter
         // 线性连接避免贝塞尔曲线在 0 附近产生负值视觉误导。
         mode = LineDataSet.Mode.LINEAR
         setDrawFilled(true)
         fillColor = lineColor
-        fillAlpha = 36
+        fillAlpha = ChartStyles.FILL_ALPHA
     }
     chart.data = LineData(dataSet).apply {
         setValueTextColor(textColor)
-        setValueTextSize(10f)
+        setValueTextSize(ChartStyles.TEXT_SIZE_LABEL)
     }
     chart.invalidate()
 }

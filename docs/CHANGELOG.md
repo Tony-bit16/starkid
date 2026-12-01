@@ -2,7 +2,17 @@
 
 > 按开发轮次记录。提交哈希对应 `main` 分支的实际 Git 历史。
 
-## 第十五轮：看板趋势图与刷新缓存（本轮）
+## 第十六轮：全项目重构与资源统一（本轮）
+
+- 目标提交 `refactor: 抽取公共工具类，统一资源规范，优化代码架构`。
+- 新增共享 Android library `:core`（`com.fridge.core`）：主题基座、日期计算、通知权限、错误映射/上报、网络基类、数量格式化、图表样式 `ChartStyles`、文件工具 `DownloadFiles`、共享 colors/dimens/strings。
+- 看板接入 core：图表样式与色板、CSV 缓存/公共目录写入/查看器打开全部委托 core；`Failure/Error` 改携带 `@StringRes`，全模块文案入 `strings.xml`、尺寸入 `dimens.xml`。
+- 主 App UI 全量字符串/尺寸资源化：硬编码中文与 `.dp/.sp` 字面量抽到模块 strings/dimens 或复用 core token。
+- 生命周期复核：ContentObserver 在 `callbackFlow.awaitClose` 注销；全部异步在 `viewModelScope`；`FridgeDatabase` @Volatile+双检单例；`FridgeApplication.applicationScope` 仅进程级装配且有注释；无 GlobalScope 泄漏。
+- 命名与注释：全模块类级 KDoc 100% 覆盖；命名核查通过（无匈牙利命名，Composable 按 PascalCase 约定）。
+- 业务逻辑与交互效果零改变，仅结构/资源/注释调整。
+
+## 第十五轮：看板趋势图与刷新缓存
 
 - 目标提交 `feat: 伴生看板新增过期趋势折线图，优化数据刷新机制`。
 - 未来 7 天过期趋势折线图：按到期日聚合、空日期补 0、数据点标注每日数量。

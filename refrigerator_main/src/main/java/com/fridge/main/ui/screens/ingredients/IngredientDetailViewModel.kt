@@ -1,10 +1,12 @@
 package com.fridge.main.ui.screens.ingredients
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.fridge.main.R
 import com.fridge.main.data.repository.IngredientRepository
 import com.fridge.main.ui.common.UiState
 import com.fridge.main.ui.model.IngredientUiModel
@@ -52,8 +54,10 @@ data class IngredientDetailUiState(
 class IngredientDetailViewModel(
     private val repository: IngredientRepository,
     private val ingredientId: Long,
+    context: Context,
 ) : ViewModel() {
 
+    private val appContext = context.applicationContext
     private val retrySignal = MutableStateFlow(0)
     private val actionState = MutableStateFlow(ActionState())
 
@@ -70,7 +74,14 @@ class IngredientDetailViewModel(
                     }
                 }
                 .catch { error ->
-                    emit(UiState.Error(error.toIngredientMessage("读取食材失败，请重试")))
+                    emit(
+                        UiState.Error(
+                            error.toIngredientMessage(
+                                appContext,
+                                appContext.getString(R.string.ingredient_error_load),
+                            ),
+                        ),
+                    )
                 }
         }
     }
@@ -122,7 +133,7 @@ class IngredientDetailViewModel(
         val current = uiState.value
         if (current.isSaving || current.isDeleting) return
 
-        val validated = current.form.validated()
+        val validated = current.form.validated(appContext)
         if (validated.hasErrors) {
             actionState.update { it.copy(form = validated, errorMessage = null) }
             return
@@ -146,7 +157,10 @@ class IngredientDetailViewModel(
                     actionState.update {
                         it.copy(
                             isSaving = false,
-                            errorMessage = error.toIngredientMessage("保存失败，请重试"),
+                            errorMessage = error.toIngredientMessage(
+                                appContext,
+                                appContext.getString(R.string.ingredient_error_save),
+                            ),
                         )
                     }
                 },
@@ -168,7 +182,10 @@ class IngredientDetailViewModel(
                     actionState.update {
                         it.copy(
                             isDeleting = false,
-                            errorMessage = error.toIngredientMessage("删除失败，请重试"),
+                            errorMessage = error.toIngredientMessage(
+                                appContext,
+                                appContext.getString(R.string.ingredient_error_delete),
+                            ),
                         )
                     }
                 },
@@ -198,8 +215,9 @@ class IngredientDetailViewModel(
         fun factory(
             repository: IngredientRepository,
             ingredientId: Long,
+            context: Context,
         ): ViewModelProvider.Factory = viewModelFactory {
-            initializer { IngredientDetailViewModel(repository, ingredientId) }
+            initializer { IngredientDetailViewModel(repository, ingredientId, context) }
         }
     }
 }

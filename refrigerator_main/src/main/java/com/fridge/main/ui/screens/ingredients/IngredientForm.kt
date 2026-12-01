@@ -25,8 +25,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
+import com.fridge.core.R as CoreR
+import com.fridge.main.R
 import com.fridge.main.ui.components.SectionCard
 
 /**
@@ -50,14 +53,14 @@ fun IngredientForm(
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(CoreR.dimen.fridge_space_12)),
     ) {
-        SectionCard(title = "基本信息") {
+        SectionCard(title = stringResource(R.string.form_section_basic_info)) {
             OutlinedTextField(
                 value = form.name,
                 onValueChange = { onFormChange(form.copy(name = it, nameError = null)) },
-                label = { Text("名称") },
-                placeholder = { Text("例如：番茄") },
+                label = { Text(stringResource(R.string.ingredient_form_name_label)) },
+                placeholder = { Text(stringResource(R.string.ingredient_form_name_placeholder)) },
                 singleLine = true,
                 isError = form.nameError != null,
                 supportingText = form.nameError?.let { { Text(it) } },
@@ -66,8 +69,8 @@ fun IngredientForm(
             OutlinedTextField(
                 value = form.category,
                 onValueChange = { onFormChange(form.copy(category = it, categoryError = null)) },
-                label = { Text("分类") },
-                placeholder = { Text("例如：蔬菜 / 蛋奶 / 乳制品") },
+                label = { Text(stringResource(R.string.ingredient_form_category_label)) },
+                placeholder = { Text(stringResource(R.string.ingredient_form_category_placeholder)) },
                 singleLine = true,
                 isError = form.categoryError != null,
                 supportingText = form.categoryError?.let { { Text(it) } },
@@ -75,15 +78,15 @@ fun IngredientForm(
             )
         }
 
-        SectionCard(title = "库存信息") {
+        SectionCard(title = stringResource(R.string.ingredient_form_section_stock)) {
             // 只读输入框 + 透明点击层：点击整行都能唤起日期选择器。
             Box {
                 OutlinedTextField(
                     value = form.storedAtLabel,
                     onValueChange = {},
                     readOnly = true,
-                    label = { Text("入库时间") },
-                    trailingIcon = { Text("选择") },
+                    label = { Text(stringResource(R.string.ingredient_form_stored_at_label)) },
+                    trailingIcon = { Text(stringResource(R.string.ingredient_form_stored_at_select)) },
                     isError = form.storedAtError != null,
                     supportingText = form.storedAtError?.let { { Text(it) } },
                     modifier = Modifier.fillMaxWidth(),
@@ -105,8 +108,8 @@ fun IngredientForm(
                         ),
                     )
                 },
-                label = { Text("保质期天数") },
-                placeholder = { Text("正整数，单位：天") },
+                label = { Text(stringResource(R.string.ingredient_form_shelf_life_label)) },
+                placeholder = { Text(stringResource(R.string.ingredient_form_shelf_life_placeholder)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 isError = form.shelfLifeDaysError != null,
@@ -116,7 +119,7 @@ fun IngredientForm(
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(dimensionResource(CoreR.dimen.fridge_space_12)),
             ) {
                 OutlinedTextField(
                     value = form.quantity,
@@ -127,8 +130,8 @@ fun IngredientForm(
                             onFormChange(form.copy(quantity = filtered, quantityError = null))
                         }
                     },
-                    label = { Text("数量") },
-                    placeholder = { Text("例如：3") },
+                    label = { Text(stringResource(R.string.ingredient_form_quantity_label)) },
+                    placeholder = { Text(stringResource(R.string.ingredient_form_quantity_placeholder)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     isError = form.quantityError != null,
@@ -138,8 +141,8 @@ fun IngredientForm(
                 OutlinedTextField(
                     value = form.unit,
                     onValueChange = { onFormChange(form.copy(unit = it, unitError = null)) },
-                    label = { Text("单位") },
-                    placeholder = { Text("个 / 克 / 袋") },
+                    label = { Text(stringResource(R.string.ingredient_form_unit_label)) },
+                    placeholder = { Text(stringResource(R.string.ingredient_form_unit_placeholder)) },
                     singleLine = true,
                     isError = form.unitError != null,
                     supportingText = form.unitError?.let { { Text(it) } },
@@ -156,9 +159,9 @@ fun IngredientForm(
             if (isSubmitting) {
                 CircularProgressIndicator(
                     modifier = Modifier
-                        .padding(end = 8.dp)
-                        .size(16.dp),
-                    strokeWidth = 2.dp,
+                        .padding(end = dimensionResource(CoreR.dimen.fridge_space_8))
+                        .size(dimensionResource(CoreR.dimen.fridge_space_16)),
+                    strokeWidth = dimensionResource(CoreR.dimen.fridge_space_2),
                 )
             }
             Text(submitLabel)
@@ -170,12 +173,12 @@ fun IngredientForm(
                 enabled = !isSubmitting,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("取消")
+                Text(stringResource(CoreR.string.common_cancel))
             }
         }
 
         Text(
-            text = "数量支持小数（如 0.5 kg）；入库时间保存为当天 00:00 的时间戳。",
+            text = stringResource(R.string.ingredient_form_hint),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -201,12 +204,12 @@ fun IngredientForm(
                         showDatePicker = false
                     },
                 ) {
-                    Text("确定")
+                    Text(stringResource(CoreR.string.common_confirm))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDatePicker = false }) {
-                    Text("取消")
+                    Text(stringResource(CoreR.string.common_cancel))
                 }
             },
         ) {

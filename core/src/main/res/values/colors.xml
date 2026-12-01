@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 品牌与语义色：主/看板共用，避免两个 APK 的色值漂移。 -->
+    <color name="fridge_green">#2F6B4F</color>
+    <color name="fridge_green_dark">#17452F</color>
+    <color name="fridge_green_container">#D7EBDD</color>
+    <color name="fridge_on_green_container">#123523</color>
+    <color name="fridge_orange">#D9822B</color>
+    <color name="fridge_orange_container">#FFE4C4</color>
+    <color name="fridge_on_orange_container">#4A2600</color>
+    <color name="fridge_background">#FAFAF7</color>
+    <color name="fridge_surface">#FFFFFF</color>
+    <color name="fridge_text_primary">#1A1C19</color>
+    <color name="fridge_surface_variant">#E6EAE3</color>
+    <color name="fridge_text_secondary">#444841</color>
+    <color name="fridge_error">#BA1A1A</color>
+    <color name="fridge_dark_primary">#A8D5B7</color>
+    <color name="fridge_dark_secondary">#FFB86B</color>
+    <color name="fridge_dark_background">#111411</color>
+    <color name="fridge_dark_surface">#1A1E1A</color>
+    <color name="fridge_dark_text_primary">#E2E3DD</color>
+    <color name="fridge_dark_surface_variant">#444841</color>
+    <color name="fridge_dark_text_secondary">#C4C8C0</color>
+    <color name="fridge_white">#FFFFFF</color>
+
+    <!-- 图表分类色：两个 App 若新增图表统一从这里取色。 -->
+    <color name="chart_green">#2F6B4F</color>
+    <color name="chart_orange">#D9822B</color>
+    <color name="chart_blue">#5B7C99</color>
+    <color name="chart_red">#B45F5F</color>
+    <color name="chart_olive">#7A8B4A</color>
+    <color name="chart_gray">#8A9388</color>
+    <color name="chart_teal">#2F8F83</color>
+    <color name="chart_purple">#7C5C9E</color>
+    <color name="chart_brown">#8B5E3C</color>
+    <color name="chart_yellow">#C9A227</color>
+
+    <!-- 图表辅助色：折线网格线与饼图环心透明色，供 core ChartStyles 使用。 -->
+    <color name="chart_grid">#22000000</color>
+    <color name="chart_hole_transparent">#00000000</color>
+</resources>

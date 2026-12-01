@@ -11,7 +11,8 @@ import com.fridge.dashboard.data.export.AndroidDashboardCsvExporter
 import com.fridge.dashboard.data.export.CsvExportException
 import com.fridge.dashboard.data.export.DashboardCsvExporter
 import com.fridge.dashboard.data.model.DashboardIngredient
-import com.fridge.dashboard.data.model.toDashboardUserMessage
+import com.fridge.dashboard.R
+import com.fridge.dashboard.data.model.toDashboardUserMessageRes
 import com.fridge.dashboard.data.repository.DashboardRepository
 import com.fridge.dashboard.domain.stats.DashboardStatsCalculator
 import com.fridge.dashboard.ui.model.DashboardExportResult
@@ -71,8 +72,8 @@ class DashboardHomeViewModel(
                     _isRefreshing.value = false
                     emit(
                         DashboardUiState.Error(
-                            title = "读取失败",
-                            message = error.toDashboardUserMessage(),
+                            titleRes = R.string.dashboard_read_failed,
+                            messageRes = error.toDashboardUserMessageRes(),
                         ),
                     )
                 }
@@ -102,8 +103,8 @@ class DashboardHomeViewModel(
         },
         onFailure = { error ->
             DashboardUiState.Error(
-                title = "读取失败",
-                message = error.toDashboardUserMessage(),
+                titleRes = R.string.dashboard_read_failed,
+                messageRes = error.toDashboardUserMessageRes(),
             )
         },
     )
@@ -140,7 +141,7 @@ class DashboardHomeViewModel(
             val result = repository.loadIngredients(forceRefresh = true).fold(
                 onSuccess = { ingredients ->
                     if (ingredients.isEmpty()) {
-                        DashboardExportResult.Failure("没有可导出的食材，请先在主 App 中添加食材。")
+                        DashboardExportResult.Failure(R.string.dashboard_export_empty)
                     } else {
                         exporter.export(ingredients).fold(
                             onSuccess = { file ->
@@ -151,13 +152,13 @@ class DashboardHomeViewModel(
                                 )
                             },
                             onFailure = { error ->
-                                DashboardExportResult.Failure(error.toExportMessage())
+                                DashboardExportResult.Failure(error.toExportMessageRes())
                             },
                         )
                     }
                 },
                 onFailure = { error ->
-                    DashboardExportResult.Failure(error.toDashboardUserMessage())
+                    DashboardExportResult.Failure(error.toDashboardUserMessageRes())
                 },
             )
             _exportState.value = DashboardExportUiState(
@@ -171,15 +172,13 @@ class DashboardHomeViewModel(
         _exportState.update { it.copy(result = null) }
     }
 
-    /** 导出错误转成用户能理解、可行动的提示。 */
-    private fun Throwable.toExportMessage(): String = when (this) {
-        is CsvExportException.Permission ->
-            "没有写入下载目录的权限。请允许存储权限，或到系统设置中开启后重试。"
-        is CsvExportException.StorageFull ->
-            "存储空间不足，无法写入 CSV。请清理空间后重试。"
-        is CsvExportException.Write ->
-            "CSV 文件写入失败，请检查下载目录权限后重试。"
-        else -> toDashboardUserMessage()
+    /** 导出错误映射为用户提示的字符串资源 id，文案统一收敛在 strings.xml。 */
+    @androidx.annotation.StringRes
+    private fun Throwable.toExportMessageRes(): Int = when (this) {
+        is CsvExportException.Permission -> R.string.dashboard_export_perm_denied
+        is CsvExportException.StorageFull -> R.string.dashboard_export_storage_full
+        is CsvExportException.Write -> R.string.dashboard_export_write_failed
+        else -> toDashboardUserMessageRes()
     }
 
     companion object {

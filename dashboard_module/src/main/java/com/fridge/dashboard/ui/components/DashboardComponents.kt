@@ -18,8 +18,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.fridge.core.R as CoreR
+import com.fridge.dashboard.R
 import com.fridge.dashboard.ui.model.DashboardHomeContent
 import com.fridge.dashboard.ui.model.DashboardUiState
 
@@ -38,7 +42,10 @@ fun DashboardDemoBanner(
         Text(
             text = text,
             style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+            modifier = Modifier.padding(
+                horizontal = dimensionResource(CoreR.dimen.fridge_space_16),
+                vertical = dimensionResource(CoreR.dimen.fridge_space_10),
+            ),
         )
     }
 }
@@ -55,11 +62,15 @@ fun ChartCard(
         modifier = modifier.fillMaxWidth(),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = dimensionResource(CoreR.dimen.fridge_card_elevation),
+        ),
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.padding(dimensionResource(CoreR.dimen.fridge_space_16)),
+            verticalArrangement = Arrangement.spacedBy(
+                dimensionResource(CoreR.dimen.fridge_space_4),
+            ),
         ) {
             Text(text = title, style = MaterialTheme.typography.titleMedium)
             Text(
@@ -67,7 +78,11 @@ fun ChartCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Box(modifier = Modifier.padding(top = 8.dp)) {
+            Box(
+                modifier = Modifier.padding(
+                    top = dimensionResource(CoreR.dimen.fridge_space_8),
+                ),
+            ) {
                 content()
             }
         }
@@ -86,9 +101,11 @@ fun MetricCard(
         modifier = modifier,
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = dimensionResource(CoreR.dimen.fridge_card_elevation),
+        ),
     ) {
-        Column(modifier = Modifier.padding(14.dp)) {
+        Column(modifier = Modifier.padding(dimensionResource(CoreR.dimen.fridge_space_16))) {
             Text(
                 text = value,
                 style = MaterialTheme.typography.headlineMedium,
@@ -98,7 +115,9 @@ fun MetricCard(
                 text = label,
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 2.dp),
+                modifier = Modifier.padding(
+                    top = dimensionResource(CoreR.dimen.fridge_space_2),
+                ),
             )
         }
     }
@@ -136,7 +155,7 @@ fun DashboardStateContent(
         when (state) {
             DashboardUiState.Loading -> DashboardLoading()
             DashboardUiState.Empty -> DashboardEmpty(onRetry)
-            is DashboardUiState.Error -> DashboardError(state.title, state.message, onRetry)
+            is DashboardUiState.Error -> DashboardError(state.titleRes, state.messageRes, onRetry)
             is DashboardUiState.Success -> content(state.content)
         }
     }
@@ -151,10 +170,12 @@ private fun DashboardLoading() {
     ) {
         CircularProgressIndicator()
         Text(
-            text = "正在读取食材并计算统计…",
+            text = stringResource(R.string.dashboard_loading),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 16.dp),
+            modifier = Modifier.padding(
+                top = dimensionResource(CoreR.dimen.fridge_space_16),
+            ),
         )
     }
 }
@@ -164,67 +185,72 @@ private fun DashboardEmpty(onRetry: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 32.dp),
+            .padding(horizontal = dimensionResource(CoreR.dimen.fridge_space_32)),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Text(
-            text = "○",
+            text = stringResource(R.string.dashboard_glyph_empty),
             style = MaterialTheme.typography.displaySmall,
             color = MaterialTheme.colorScheme.primary,
         )
         Text(
-            text = "主 App 还没有食材",
+            text = stringResource(R.string.dashboard_empty_title),
             style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(top = 12.dp),
+            modifier = Modifier.padding(top = dimensionResource(CoreR.dimen.fridge_space_12)),
         )
         Text(
-            text = "请先在“冰箱管家”中添加食材，再回到这里重新读取。",
+            text = stringResource(R.string.dashboard_empty_message),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 8.dp),
+            modifier = Modifier.padding(top = dimensionResource(CoreR.dimen.fridge_space_8)),
         )
         Button(
             onClick = onRetry,
-            modifier = Modifier.padding(top = 20.dp),
+            modifier = Modifier.padding(top = dimensionResource(CoreR.dimen.fridge_space_20)),
         ) {
-            Text("重新读取")
+            Text(stringResource(R.string.dashboard_reread))
         }
     }
 }
 
+/** 错误态：标题/正文均为字符串资源 id，由 ViewModel/数据层映射而来。 */
 @Composable
-private fun DashboardError(title: String, message: String, onRetry: () -> Unit) {
+private fun DashboardError(
+    @androidx.annotation.StringRes titleRes: Int,
+    @androidx.annotation.StringRes messageRes: Int,
+    onRetry: () -> Unit,
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 32.dp),
+            .padding(horizontal = dimensionResource(CoreR.dimen.fridge_space_32)),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Text(
-            text = "！",
+            text = stringResource(R.string.dashboard_glyph_error),
             style = MaterialTheme.typography.displaySmall,
             color = MaterialTheme.colorScheme.error,
         )
         Text(
-            text = title,
+            text = stringResource(titleRes),
             style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(top = 12.dp),
+            modifier = Modifier.padding(top = dimensionResource(CoreR.dimen.fridge_space_12)),
         )
         Text(
-            text = message,
+            text = stringResource(messageRes),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 8.dp),
+            modifier = Modifier.padding(top = dimensionResource(CoreR.dimen.fridge_space_8)),
         )
         Button(
             onClick = onRetry,
-            modifier = Modifier.padding(top = 20.dp),
+            modifier = Modifier.padding(top = dimensionResource(CoreR.dimen.fridge_space_20)),
         ) {
-            Text("重试")
+            Text(stringResource(CoreR.string.common_retry))
         }
     }
 }

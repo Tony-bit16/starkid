@@ -6,12 +6,13 @@
 | --- | --- | --- | --- |
 | `refrigerator_main` | 冰箱管家 | `com.fridge.main` | 食材与菜谱管理主 App |
 | `dashboard_module` | 食材看板 | `com.fridge.dashboard` | 独立数据看板（数据通道 + 分类饼图 + 过期趋势） |
+| `core` | （library，无 APK） | `com.fridge.core` | 两个 App 共享的主题/日期/权限/错误/网络/图表/文件工具与基础资源 |
 
-两个模块都是 application，不共享代码与进程。看板通过主 App 的只读 ContentProvider + signature 权限获取食材数据，不会直接打开主 App 私有数据库。
+两个 application 模块不共享进程。看板通过主 App 的只读 ContentProvider + signature 权限获取食材数据，不会直接打开主 App 私有数据库；通用代码（不含业务数据）下沉到 `:core` library 复用。
 
 ## 当前阶段
 
-**第十五轮：看板过期趋势折线图，手动刷新与短时缓存。**
+**第十六轮：全项目重构、公共组件抽取与资源规范统一。**
 
 已经落地：
 

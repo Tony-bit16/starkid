@@ -23,15 +23,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import com.fridge.main.R
 import com.fridge.main.ui.common.ScreenStateContent
 import com.fridge.main.ui.common.UiState
 import com.fridge.main.ui.components.FreshnessPill
 import com.fridge.main.ui.components.NotificationPermissionBanner
 import com.fridge.main.ui.components.RefreshableContent
 import com.fridge.main.ui.model.IngredientUiModel
+import com.fridge.core.R as CoreR
 
 /**
  * 首页：冰箱食材列表。
@@ -54,8 +57,8 @@ fun IngredientListScreen(
         ScreenStateContent(
             state = state,
             onRetry = onRetry,
-            emptyTitle = "冰箱还是空的",
-            emptyMessage = "点击右上角“新增”，记录第一份食材。",
+            emptyTitle = stringResource(R.string.ingredient_list_empty_title),
+            emptyMessage = stringResource(R.string.ingredient_list_empty_message),
             modifier = Modifier.weight(1f),
         ) { items ->
             RefreshableContent(
@@ -65,12 +68,12 @@ fun IngredientListScreen(
             ) {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    contentPadding = PaddingValues(dimensionResource(CoreR.dimen.fridge_screen_padding)),
+                    verticalArrangement = Arrangement.spacedBy(dimensionResource(CoreR.dimen.fridge_space_12)),
                 ) {
                     item {
                         Text(
-                            text = "共 ${items.size} 条库存",
+                            text = stringResource(R.string.ingredient_list_count, items.size),
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -98,15 +101,17 @@ private fun IngredientCard(
             .clickable(onClick = onClick),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = dimensionResource(CoreR.dimen.fridge_card_elevation),
+        ),
     ) {
         Row(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(dimensionResource(CoreR.dimen.fridge_space_16)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // 名称首字作为占位图标，避免为每种食材引入图片资源。
             Surface(
-                modifier = Modifier.size(44.dp),
+                modifier = Modifier.size(dimensionResource(R.dimen.main_avatar_size)),
                 shape = CircleShape,
                 color = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -120,7 +125,7 @@ private fun IngredientCard(
                 }
             }
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(dimensionResource(CoreR.dimen.fridge_space_12)))
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -133,13 +138,13 @@ private fun IngredientCard(
                     text = item.category,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 2.dp),
+                    modifier = Modifier.padding(top = dimensionResource(CoreR.dimen.fridge_space_2)),
                 )
                 Text(
-                    text = item.expiryLabel,
+                    text = stringResource(item.expiryLabelRes, item.expiryLabelDays),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 6.dp),
+                    modifier = Modifier.padding(top = dimensionResource(CoreR.dimen.fridge_shape_extra_small)),
                 )
             }
 
@@ -148,7 +153,7 @@ private fun IngredientCard(
                     text = item.quantityLabel,
                     style = MaterialTheme.typography.titleSmall,
                 )
-                Spacer(modifier = Modifier.size(6.dp))
+                Spacer(modifier = Modifier.size(dimensionResource(CoreR.dimen.fridge_shape_extra_small)))
                 FreshnessPill(status = item.status)
             }
         }

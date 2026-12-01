@@ -32,8 +32,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
+import com.fridge.core.R as CoreR
+import com.fridge.main.R
 import com.fridge.main.domain.matching.RecipeMatchResult
 import com.fridge.main.ui.common.ScreenStateContent
 import com.fridge.main.ui.components.SectionCard
@@ -62,13 +65,14 @@ fun RecipeDetailScreen(
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
     var showDeleteDialog by remember { mutableStateOf(false) }
+    val savedMessage = stringResource(R.string.detail_saved_snackbar)
 
     LaunchedEffect(uiState.deleted) {
         if (uiState.deleted) onDeleted()
     }
     LaunchedEffect(uiState.updateSucceeded) {
         if (uiState.updateSucceeded) {
-            snackbarHostState.showSnackbar("已保存修改")
+            snackbarHostState.showSnackbar(savedMessage)
             onConsumeUpdateSucceeded()
         }
     }
@@ -84,8 +88,8 @@ fun RecipeDetailScreen(
         ScreenStateContent(
             state = uiState.content,
             onRetry = onRetry,
-            emptyTitle = "没有找到这道菜谱",
-            emptyMessage = "它可能已被删除，返回列表刷新后再试。",
+            emptyTitle = stringResource(R.string.recipe_detail_empty_title),
+            emptyMessage = stringResource(R.string.detail_not_found_message),
             modifier = Modifier.fillMaxSize(),
         ) { recipe ->
             if (uiState.isEditing) {
@@ -93,13 +97,13 @@ fun RecipeDetailScreen(
                     form = uiState.form,
                     onFormChange = onFormChange,
                     onSubmit = onSave,
-                    submitLabel = "保存修改",
+                    submitLabel = stringResource(R.string.detail_save_changes),
                     isSubmitting = uiState.isSaving,
                     onCancel = onCancelEdit,
                     modifier = Modifier
                         .fillMaxSize()
                         .verticalScroll(rememberScrollState())
-                        .padding(16.dp),
+                        .padding(dimensionResource(CoreR.dimen.fridge_screen_padding)),
                 )
             } else {
                 RecipeDetailContent(
@@ -118,15 +122,15 @@ fun RecipeDetailScreen(
             hostState = snackbarHostState,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(16.dp),
+                .padding(dimensionResource(CoreR.dimen.fridge_screen_padding)),
         )
     }
 
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { if (!uiState.isDeleting) showDeleteDialog = false },
-            title = { Text("删除这道菜谱？") },
-            text = { Text("删除后无法恢复；食材库中的库存记录不会受到影响。") },
+            title = { Text(stringResource(R.string.recipe_detail_delete_dialog_title)) },
+            text = { Text(stringResource(R.string.recipe_detail_delete_dialog_message)) },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -136,7 +140,9 @@ fun RecipeDetailScreen(
                     enabled = !uiState.isDeleting,
                 ) {
                     Text(
-                        text = if (uiState.isDeleting) "删除中…" else "删除",
+                        text = stringResource(
+                            if (uiState.isDeleting) R.string.detail_deleting else R.string.detail_delete,
+                        ),
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
@@ -146,7 +152,7 @@ fun RecipeDetailScreen(
                     onClick = { showDeleteDialog = false },
                     enabled = !uiState.isDeleting,
                 ) {
-                    Text("取消")
+                    Text(stringResource(CoreR.string.common_cancel))
                 }
             },
         )
@@ -167,30 +173,42 @@ private fun RecipeDetailContent(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(dimensionResource(CoreR.dimen.fridge_screen_padding)),
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(CoreR.dimen.fridge_space_12)),
     ) {
-        SectionCard(title = "菜谱") {
+        SectionCard(title = stringResource(R.string.recipe_detail_section_recipe)) {
             Text(
                 text = recipe.name,
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                text = "${recipe.ingredients.size} 种食材 · ${recipe.stepCount} 个步骤",
+                text = stringResource(
+                    R.string.recipe_meta_counts,
+                    recipe.ingredients.size,
+                    recipe.stepCount,
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 6.dp),
+                modifier = Modifier.padding(
+                    top = dimensionResource(CoreR.dimen.fridge_shape_extra_small),
+                ),
             )
             if (match != null && match.totalCount > 0) {
                 Row(
-                    modifier = Modifier.padding(top = 10.dp),
+                    modifier = Modifier.padding(
+                        top = dimensionResource(CoreR.dimen.fridge_space_10),
+                    ),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     RecipeMatchBadge(level = match.level)
-                    Spacer(modifier = Modifier.width(8.dp))
+                    Spacer(modifier = Modifier.width(dimensionResource(CoreR.dimen.fridge_space_8)))
                     Text(
-                        text = "${match.availableCount}/${match.totalCount} 种食材已备齐",
+                        text = stringResource(
+                            R.string.recipe_detail_match_ready_count,
+                            match.availableCount,
+                            match.totalCount,
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -198,18 +216,20 @@ private fun RecipeDetailContent(
             }
         }
 
-        SectionCard(title = "所需食材") {
+        SectionCard(title = stringResource(R.string.recipe_section_ingredients)) {
             if (!hasInventory) {
                 Text(
-                    text = "冰箱里还没有食材，以下食材均标记为缺少；添加后会自动更新匹配状态。",
+                    text = stringResource(R.string.recipe_detail_no_ingredients_in_fridge),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(bottom = 8.dp),
+                    modifier = Modifier.padding(
+                        bottom = dimensionResource(CoreR.dimen.fridge_space_8),
+                    ),
                 )
             }
             if (recipe.ingredients.isEmpty()) {
                 Text(
-                    text = "这道菜谱还没有填写食材。",
+                    text = stringResource(R.string.recipe_detail_no_ingredients),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -223,10 +243,10 @@ private fun RecipeDetailContent(
             }
         }
 
-        SectionCard(title = "做法") {
+        SectionCard(title = stringResource(R.string.recipe_section_steps)) {
             if (recipe.steps.isEmpty()) {
                 Text(
-                    text = "这道菜谱还没有填写做法。",
+                    text = stringResource(R.string.recipe_detail_no_steps),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -234,25 +254,27 @@ private fun RecipeDetailContent(
                 recipe.steps.forEachIndexed { index, step ->
                     Row(verticalAlignment = Alignment.Top) {
                         Surface(
-                            modifier = Modifier.size(26.dp),
+                            modifier = Modifier.size(dimensionResource(R.dimen.main_step_number_size)),
                             shape = CircleShape,
                             color = MaterialTheme.colorScheme.primaryContainer,
                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Text(
-                                    text = "${index + 1}",
+                                    text = (index + 1).toString(),
                                     style = MaterialTheme.typography.labelMedium,
                                 )
                             }
                         }
-                        Spacer(modifier = Modifier.width(10.dp))
+                        Spacer(modifier = Modifier.width(dimensionResource(CoreR.dimen.fridge_space_10)))
                         Text(
                             text = step,
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier
                                 .weight(1f)
-                                .padding(top = 3.dp),
+                                .padding(
+                                    top = dimensionResource(R.dimen.main_step_text_top_padding),
+                                ),
                         )
                     }
                 }
@@ -261,14 +283,14 @@ private fun RecipeDetailContent(
 
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(dimensionResource(CoreR.dimen.fridge_space_12)),
         ) {
             Button(
                 onClick = onEdit,
                 enabled = !isDeleting,
                 modifier = Modifier.weight(1f),
             ) {
-                Text("编辑")
+                Text(stringResource(R.string.detail_edit))
             }
             OutlinedButton(
                 onClick = onDelete,
@@ -278,17 +300,21 @@ private fun RecipeDetailContent(
                 if (isDeleting) {
                     CircularProgressIndicator(
                         modifier = Modifier
-                            .padding(end = 8.dp)
-                            .size(16.dp),
-                        strokeWidth = 2.dp,
+                            .padding(end = dimensionResource(CoreR.dimen.fridge_space_8))
+                            .size(dimensionResource(CoreR.dimen.fridge_space_16)),
+                        strokeWidth = dimensionResource(CoreR.dimen.fridge_space_2),
                     )
                 }
-                Text(if (isDeleting) "删除中…" else "删除")
+                Text(
+                    stringResource(
+                        if (isDeleting) R.string.detail_deleting else R.string.detail_delete,
+                    ),
+                )
             }
         }
 
         Text(
-            text = "匹配结果会随冰箱库存和菜谱内容自动刷新。",
+            text = stringResource(R.string.recipe_detail_match_note),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -320,7 +346,7 @@ private fun IngredientLine(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
+            .padding(vertical = dimensionResource(CoreR.dimen.fridge_space_4)),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -329,11 +355,11 @@ private fun IngredientLine(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "•",
+                text = stringResource(R.string.recipe_ingredient_bullet),
                 style = MaterialTheme.typography.bodyMedium,
                 color = tint,
             )
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(dimensionResource(CoreR.dimen.fridge_space_8)))
             Column {
                 Text(
                     text = ingredient.name,
@@ -357,16 +383,25 @@ private fun IngredientLine(
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
             )
-            Spacer(modifier = Modifier.size(4.dp))
+            Spacer(modifier = Modifier.size(dimensionResource(CoreR.dimen.fridge_space_4)))
             Surface(
-                shape = RoundedCornerShape(8.dp),
+                shape = RoundedCornerShape(dimensionResource(CoreR.dimen.fridge_space_8)),
                 color = chipContainer,
                 contentColor = chipContent,
             ) {
                 Text(
-                    text = if (available) "已有" else "缺少",
+                    text = stringResource(
+                        if (available) {
+                            R.string.recipe_detail_availability_have
+                        } else {
+                            R.string.recipe_detail_availability_missing
+                        },
+                    ),
                     style = MaterialTheme.typography.labelSmall,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                    modifier = Modifier.padding(
+                        horizontal = dimensionResource(CoreR.dimen.fridge_space_8),
+                        vertical = dimensionResource(CoreR.dimen.fridge_space_2),
+                    ),
                 )
             }
         }

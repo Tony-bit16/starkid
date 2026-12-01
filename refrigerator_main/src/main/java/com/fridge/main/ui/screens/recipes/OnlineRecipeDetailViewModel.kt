@@ -1,11 +1,13 @@
 package com.fridge.main.ui.screens.recipes
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import com.fridge.main.data.remote.NetworkResult
+import com.fridge.core.network.NetworkResult
+import com.fridge.main.R
 import com.fridge.main.data.remote.recipe.OnlineRecipe
 import com.fridge.main.data.repository.OnlineRecipeRepository
 import com.fridge.main.ui.common.UiState
@@ -34,7 +36,10 @@ data class OnlineRecipeDetailUiState(
 class OnlineRecipeDetailViewModel(
     private val repository: OnlineRecipeRepository,
     private val mealId: String,
+    context: Context,
 ) : ViewModel() {
+
+    private val appContext = context.applicationContext
 
     private val _uiState = MutableStateFlow(OnlineRecipeDetailUiState())
     val uiState: StateFlow<OnlineRecipeDetailUiState> = _uiState.asStateFlow()
@@ -102,12 +107,15 @@ class OnlineRecipeDetailViewModel(
                         it.copy(
                             isSaving = false,
                             saved = true,
-                            message = "已保存到本地菜谱",
+                            message = appContext.getString(R.string.online_recipe_detail_saved_message),
                         )
                     }
                 },
                 onFailure = { error ->
-                    val message = error.toRecipeMessage("保存失败，请稍后重试")
+                    val message = error.toRecipeMessage(
+                        appContext,
+                        appContext.getString(R.string.online_recipe_detail_save_failed),
+                    )
                     _uiState.update {
                         it.copy(
                             isSaving = false,
@@ -132,8 +140,9 @@ class OnlineRecipeDetailViewModel(
         fun factory(
             repository: OnlineRecipeRepository,
             mealId: String,
+            context: Context,
         ): ViewModelProvider.Factory = viewModelFactory {
-            initializer { OnlineRecipeDetailViewModel(repository, mealId) }
+            initializer { OnlineRecipeDetailViewModel(repository, mealId, context) }
         }
     }
 }

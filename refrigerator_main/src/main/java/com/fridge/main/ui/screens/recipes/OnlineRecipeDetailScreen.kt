@@ -27,8 +27,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
+import com.fridge.core.R as CoreR
+import com.fridge.main.R
 import com.fridge.main.data.remote.recipe.OnlineIngredient
 import com.fridge.main.data.remote.recipe.OnlineRecipe
 import com.fridge.main.ui.common.ScreenStateContent
@@ -63,8 +66,8 @@ fun OnlineRecipeDetailScreen(
         ScreenStateContent(
             state = uiState.content,
             onRetry = onRetry,
-            emptyTitle = "没有找到这道在线菜谱",
-            emptyMessage = "它可能已下架，返回搜索页换一道菜试试。",
+            emptyTitle = stringResource(R.string.online_recipe_detail_empty_title),
+            emptyMessage = stringResource(R.string.online_recipe_detail_empty_message),
             modifier = Modifier.fillMaxSize(),
         ) { recipe ->
             OnlineRecipeDetailContent(
@@ -79,23 +82,26 @@ fun OnlineRecipeDetailScreen(
             hostState = snackbarHostState,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(16.dp),
+                .padding(dimensionResource(CoreR.dimen.fridge_screen_padding)),
         )
     }
 
-    if (uiState.errorDialogMessage != null) {
+    val dialogMessage = uiState.errorDialogMessage
+    if (dialogMessage != null) {
         AlertDialog(
             onDismissRequest = onDismissErrorDialog,
-            title = { Text("提示") },
+            title = { Text(stringResource(R.string.online_recipe_detail_dialog_title)) },
             text = {
                 Text(
-                    text = uiState.errorDialogMessage +
-                        "\n\n你可以关闭提示后重试，或返回使用本地菜谱。",
+                    text = stringResource(
+                        R.string.online_recipe_detail_dialog_message,
+                        dialogMessage,
+                    ),
                 )
             },
             confirmButton = {
                 TextButton(onClick = onDismissErrorDialog) {
-                    Text("知道了")
+                    Text(stringResource(CoreR.string.common_got_it))
                 }
             },
         )
@@ -113,10 +119,10 @@ private fun OnlineRecipeDetailContent(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(dimensionResource(CoreR.dimen.fridge_screen_padding)),
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(CoreR.dimen.fridge_space_12)),
     ) {
-        SectionCard(title = "在线菜谱") {
+        SectionCard(title = stringResource(R.string.online_recipe_detail_section)) {
             Text(
                 text = recipe.name,
                 style = MaterialTheme.typography.headlineSmall,
@@ -126,20 +132,20 @@ private fun OnlineRecipeDetailContent(
                 text = "${recipe.category} · ${recipe.area}",
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 4.dp),
+                modifier = Modifier.padding(top = dimensionResource(CoreR.dimen.fridge_space_4)),
             )
             Text(
-                text = "来源：TheMealDB · 在线数据",
+                text = stringResource(R.string.online_recipe_detail_source),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(top = 2.dp),
+                modifier = Modifier.padding(top = dimensionResource(CoreR.dimen.fridge_space_2)),
             )
         }
 
-        SectionCard(title = "所需食材") {
+        SectionCard(title = stringResource(R.string.recipe_section_ingredients)) {
             if (recipe.ingredients.isEmpty()) {
                 Text(
-                    text = "该菜谱未提供食材清单。",
+                    text = stringResource(R.string.online_recipe_detail_no_ingredients),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -150,10 +156,10 @@ private fun OnlineRecipeDetailContent(
             }
         }
 
-        SectionCard(title = "做法") {
+        SectionCard(title = stringResource(R.string.recipe_section_steps)) {
             if (recipe.steps.isEmpty()) {
                 Text(
-                    text = "该菜谱未提供做法步骤，暂时无法保存到本地。",
+                    text = stringResource(R.string.online_recipe_detail_no_steps),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -161,25 +167,33 @@ private fun OnlineRecipeDetailContent(
                 recipe.steps.forEachIndexed { index, step ->
                     Row(verticalAlignment = Alignment.Top) {
                         Surface(
-                            modifier = Modifier.size(26.dp),
+                            modifier = Modifier.size(
+                                dimensionResource(R.dimen.main_step_number_size),
+                            ),
                             shape = CircleShape,
                             color = MaterialTheme.colorScheme.primaryContainer,
                             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                         ) {
                             Box(contentAlignment = Alignment.Center) {
                                 Text(
-                                    text = "${index + 1}",
+                                    text = (index + 1).toString(),
                                     style = MaterialTheme.typography.labelMedium,
                                 )
                             }
                         }
-                        Spacer(modifier = Modifier.width(10.dp))
+                        Spacer(
+                            modifier = Modifier.width(
+                                dimensionResource(CoreR.dimen.fridge_space_10),
+                            ),
+                        )
                         Text(
                             text = step,
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier
                                 .weight(1f)
-                                .padding(top = 3.dp),
+                                .padding(
+                                    top = dimensionResource(R.dimen.main_step_text_top_padding),
+                                ),
                         )
                     }
                 }
@@ -194,23 +208,25 @@ private fun OnlineRecipeDetailContent(
             if (isSaving) {
                 CircularProgressIndicator(
                     modifier = Modifier
-                        .padding(end = 8.dp)
-                        .size(16.dp),
-                    strokeWidth = 2.dp,
+                        .padding(end = dimensionResource(CoreR.dimen.fridge_space_8))
+                        .size(dimensionResource(CoreR.dimen.fridge_space_16)),
+                    strokeWidth = dimensionResource(CoreR.dimen.fridge_space_2),
                     color = MaterialTheme.colorScheme.onPrimary,
                 )
             }
             Text(
-                text = when {
-                    saved -> "已保存到本地"
-                    isSaving -> "保存中…"
-                    else -> "保存到本地"
-                },
+                text = stringResource(
+                    when {
+                        saved -> R.string.online_recipe_detail_saved
+                        isSaving -> R.string.online_recipe_detail_saving
+                        else -> R.string.online_recipe_detail_save
+                    },
+                ),
             )
         }
 
         Text(
-            text = "保存后会写入本地 Room 数据库，可在“菜谱库”中查看、编辑或删除。",
+            text = stringResource(R.string.online_recipe_detail_save_note),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -219,6 +235,7 @@ private fun OnlineRecipeDetailContent(
 
 @Composable
 private fun OnlineIngredientLine(ingredient: OnlineIngredient) {
+    val defaultMeasure = stringResource(R.string.online_recipe_measure_default)
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -229,18 +246,18 @@ private fun OnlineIngredientLine(ingredient: OnlineIngredient) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                text = "•",
+                text = stringResource(R.string.recipe_ingredient_bullet),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(dimensionResource(CoreR.dimen.fridge_space_8)))
             Text(
                 text = ingredient.name,
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
         Text(
-            text = ingredient.measure.ifBlank { "适量" },
+            text = ingredient.measure.ifBlank { defaultMeasure },
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium,
         )

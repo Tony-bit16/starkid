@@ -1,11 +1,6 @@
 package com.fridge.main.ui.screens.settings
 
 import android.app.TimePickerDialog
-import android.content.Context
-import android.content.Intent
-import android.net.Uri
-import android.os.Build
-import android.provider.Settings
 import android.text.format.DateFormat
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -32,15 +27,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import com.fridge.core.R as CoreR
+import com.fridge.core.permission.NotificationPermissions
+import com.fridge.main.R
 import com.fridge.main.data.settings.AppSettings
+import com.fridge.main.notification.ExpiryNotifications
 import com.fridge.main.ui.common.ScreenStateContent
 import com.fridge.main.ui.common.UiState
 import com.fridge.main.ui.components.SectionCard
-import com.fridge.main.ui.components.hasNotificationAccess
 
 /**
  * 设置页。
@@ -70,8 +69,8 @@ fun SettingsScreen(
         ScreenStateContent(
             state = uiState.content,
             onRetry = onRetry,
-            emptyTitle = "暂无设置",
-            emptyMessage = "设置读取完成后会显示在这里。",
+            emptyTitle = stringResource(R.string.settings_empty_title),
+            emptyMessage = stringResource(R.string.settings_empty_message),
             modifier = Modifier.fillMaxSize(),
         ) { settings ->
             SettingsContent(
@@ -86,7 +85,7 @@ fun SettingsScreen(
             hostState = snackbarHostState,
             modifier = Modifier
                 .align(Alignment.BottomCenter)
-                .padding(16.dp),
+                .padding(dimensionResource(CoreR.dimen.fridge_screen_padding)),
         )
     }
 }
@@ -99,32 +98,35 @@ private fun SettingsContent(
     onAboutClick: () -> Unit,
 ) {
     val context = LocalContext.current
-    val canPostNotifications = remember(context) { context.hasNotificationAccess() }
+    fun hasNotificationAccess(): Boolean =
+        NotificationPermissions.hasAccess(context, ExpiryNotifications.CHANNEL_ID)
+
+    val canPostNotifications = remember(context) { hasNotificationAccess() }
     var notificationAccess by remember { mutableStateOf(canPostNotifications) }
 
     // 从系统设置返回后刷新；用户可能在设置里刚打开/关闭了通知。
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        notificationAccess = context.hasNotificationAccess()
+        notificationAccess = hasNotificationAccess()
     }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(dimensionResource(CoreR.dimen.fridge_screen_padding)),
+        verticalArrangement = Arrangement.spacedBy(dimensionResource(CoreR.dimen.fridge_space_12)),
     ) {
         item {
             NotificationAccessCard(
                 granted = notificationAccess,
-                onOpenSettings = { openNotificationSettings(context) },
+                onOpenSettings = { NotificationPermissions.openSettings(context) },
             )
         }
 
         item {
-            SectionCard(title = "保质期提醒") {
+            SectionCard(title = stringResource(R.string.settings_section_reminder)) {
                 ReminderDaysRow(settings = settings, isSaving = isSaving, onUpdate = onUpdate)
                 ReminderTimeRow(settings = settings, isSaving = isSaving, onUpdate = onUpdate)
                 Text(
-                    text = "提醒由 WorkManager 每日执行；系统省电策略可能让实际时间稍有延后。",
+                    text = stringResource(R.string.settings_reminder_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -132,16 +134,21 @@ private fun SettingsContent(
         }
 
         item {
-            SectionCard(title = "通知") {
+            SectionCard(title = stringResource(R.string.settings_section_notification)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(
+                        dimensionResource(CoreR.dimen.fridge_space_12),
+                    ),
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("过期通知", style = MaterialTheme.typography.bodyLarge)
                         Text(
-                            text = "关闭后不再发送到期提醒，食材状态仍可查看。",
+                            stringResource(R.string.settings_notification_toggle),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                        Text(
+                            text = stringResource(R.string.settings_notification_toggle_note),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -158,34 +165,43 @@ private fun SettingsContent(
         }
 
         item {
-            SectionCard(title = "关于") {
+            SectionCard(title = stringResource(CoreR.string.common_about)) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable(onClick = onAboutClick)
-                        .padding(vertical = 4.dp),
+                        .padding(vertical = dimensionResource(CoreR.dimen.fridge_space_4)),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("关于冰箱管家", style = MaterialTheme.typography.bodyLarge)
                         Text(
-                            text = "版本、功能说明与数据边界",
+                            stringResource(R.string.settings_about_entry),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                        Text(
+                            text = stringResource(R.string.settings_about_entry_subtitle),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    Text("查看", color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        stringResource(R.string.settings_about_view),
+                        color = MaterialTheme.colorScheme.primary,
+                    )
                 }
             }
         }
 
         item {
             Text(
-                text = "设置通过 Preferences DataStore 保存在本机；修改后会立即重排下一次提醒任务。",
+                text = stringResource(R.string.settings_datastore_note),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+                modifier = Modifier.padding(
+                    horizontal = dimensionResource(CoreR.dimen.fridge_space_4),
+                    vertical = dimensionResource(CoreR.dimen.fridge_space_8),
+                ),
             )
         }
     }
@@ -196,7 +212,7 @@ private fun NotificationAccessCard(
     granted: Boolean,
     onOpenSettings: () -> Unit,
 ) {
-    SectionCard(title = "系统通知权限") {
+    SectionCard(title = stringResource(R.string.settings_section_permission)) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -204,7 +220,10 @@ private fun NotificationAccessCard(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = if (granted) "已开启" else "未开启",
+                    text = stringResource(
+                        if (granted) R.string.settings_permission_granted
+                        else R.string.settings_permission_denied,
+                    ),
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Medium,
                     color = if (granted) {
@@ -214,17 +233,18 @@ private fun NotificationAccessCard(
                     },
                 )
                 Text(
-                    text = if (granted) {
-                        "到期提醒可以正常推送。"
-                    } else {
-                        "到期提醒无法推送；App 内食材状态仍可正常查看。"
-                    },
+                    text = stringResource(
+                        if (granted) R.string.settings_permission_granted_note
+                        else R.string.settings_permission_denied_note,
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             if (!granted) {
-                TextButton(onClick = onOpenSettings) { Text("去设置") }
+                TextButton(onClick = onOpenSettings) {
+                    Text(stringResource(CoreR.string.common_go_settings))
+                }
             }
         }
     }
@@ -242,9 +262,16 @@ private fun ReminderDaysRow(
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text("提前提醒天数", style = MaterialTheme.typography.bodyLarge)
             Text(
-                text = "默认 3 天，范围 ${AppSettings.MIN_REMINDER_DAYS}–${AppSettings.MAX_REMINDER_DAYS} 天",
+                stringResource(R.string.settings_reminder_days_title),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Text(
+                text = stringResource(
+                    R.string.settings_reminder_days_range,
+                    AppSettings.MIN_REMINDER_DAYS,
+                    AppSettings.MAX_REMINDER_DAYS,
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -256,10 +283,10 @@ private fun ReminderDaysRow(
                 },
                 enabled = !isSaving && settings.reminderDays > AppSettings.MIN_REMINDER_DAYS,
             ) {
-                Text("-")
+                Text(stringResource(R.string.settings_decrease))
             }
             Text(
-                text = "${settings.reminderDays} 天",
+                text = stringResource(R.string.settings_reminder_days_value, settings.reminderDays),
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Medium,
             )
@@ -269,7 +296,7 @@ private fun ReminderDaysRow(
                 },
                 enabled = !isSaving && settings.reminderDays < AppSettings.MAX_REMINDER_DAYS,
             ) {
-                Text("+")
+                Text(stringResource(R.string.settings_increase))
             }
         }
     }
@@ -300,14 +327,17 @@ private fun ReminderTimeRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(enabled = !isSaving) { showTimePicker() }
-            .padding(vertical = 4.dp),
+            .padding(vertical = dimensionResource(CoreR.dimen.fridge_space_4)),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text("每日提醒时间", style = MaterialTheme.typography.bodyLarge)
             Text(
-                text = "WorkManager 每日期望执行时间",
+                stringResource(R.string.settings_reminder_time_title),
+                style = MaterialTheme.typography.bodyLarge,
+            )
+            Text(
+                text = stringResource(R.string.settings_reminder_time_subtitle),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -318,21 +348,4 @@ private fun ReminderTimeRow(
             color = MaterialTheme.colorScheme.primary,
         )
     }
-}
-
-private fun openNotificationSettings(context: Context) {
-    val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
-            putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-        }
-    } else {
-        Intent(
-            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-            Uri.parse("package:${context.packageName}"),
-        )
-    }
-    if (context !is android.app.Activity) {
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    }
-    context.startActivity(intent)
 }

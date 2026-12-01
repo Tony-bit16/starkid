@@ -4,4 +4,287 @@
     <string name="expiry_channel_name">保质期提醒</string>
     <string name="expiry_channel_description">每天检查临期食材，到期前 3 天提醒</string>
     <string name="expiry_notification_title">有 %1$d 种食材即将过期</string>
+
+    <!-- 全局导航 / 顶栏 -->
+    <string name="main_title_ingredients">食材库</string>
+    <string name="main_title_add_ingredient">新增食材</string>
+    <string name="main_title_ingredient_detail">食材详情</string>
+    <string name="main_title_recipes">菜谱库</string>
+    <string name="main_title_add_recipe">新增菜谱</string>
+    <string name="main_title_recipe_detail">菜谱详情</string>
+    <string name="main_title_online_search">在线搜索</string>
+    <string name="main_title_online_recipe_detail">在线菜谱详情</string>
+    <string name="nav_action_add">新增</string>
+    <string name="nav_icon_ingredients">食</string>
+    <string name="nav_icon_recipes">谱</string>
+    <string name="nav_icon_search">搜</string>
+    <string name="state_empty_glyph">○</string>
+    <string name="state_error_glyph">！</string>
+
+    <!-- 详情页共享 -->
+    <string name="detail_edit">编辑</string>
+    <string name="detail_delete">删除</string>
+    <string name="detail_deleting">删除中…</string>
+    <string name="detail_save_changes">保存修改</string>
+    <string name="detail_saved_snackbar">已保存修改</string>
+    <string name="detail_not_found_message">它可能已被删除，返回列表刷新后再试。</string>
+
+    <!-- 表单共享 -->
+    <string name="form_section_basic_info">基本信息</string>
+    <string name="form_section_note">说明</string>
+
+    <!-- 新鲜度 -->
+    <string name="freshness_fresh">新鲜</string>
+    <string name="freshness_expiring">临期</string>
+    <string name="freshness_expired">已过期</string>
+
+    <!-- 食材到期文案 -->
+    <string name="ingredient_expiry_days_left">还剩 %1$d 天</string>
+    <string name="ingredient_expiry_tomorrow">明天到期</string>
+    <string name="ingredient_expiry_today">今天到期</string>
+    <string name="ingredient_expiry_overdue">已过期 %1$d 天</string>
+
+    <!-- 食材列表 -->
+    <string name="ingredient_list_empty_title">冰箱还是空的</string>
+    <string name="ingredient_list_empty_message">点击右上角“新增”，记录第一份食材。</string>
+    <string name="ingredient_list_count">共 %1$d 条库存</string>
+
+    <!-- 食材详情 -->
+    <string name="ingredient_detail_empty_title">没有找到这份食材</string>
+    <string name="ingredient_detail_delete_dialog_title">删除这份食材？</string>
+    <string name="ingredient_detail_delete_dialog_message">删除后无法恢复；菜谱定义与食材品类不会受影响。</string>
+    <string name="ingredient_detail_section_expiry">保质期</string>
+    <string name="ingredient_detail_freshness_label">新鲜度</string>
+    <string name="ingredient_detail_expiry_date_label">到期日期</string>
+    <string name="ingredient_detail_time_left_label">剩余时间</string>
+    <string name="ingredient_detail_shelf_life_value">%1$d 天</string>
+    <string name="ingredient_detail_reminder_note">到期提醒会按系统通知设置推送；菜谱库的「推荐菜谱」会结合当前库存给出匹配结果。</string>
+
+    <!-- 食材表单 -->
+    <string name="ingredient_form_name_label">名称</string>
+    <string name="ingredient_form_name_placeholder">例如：番茄</string>
+    <string name="ingredient_form_category_label">分类</string>
+    <string name="ingredient_form_category_placeholder">例如：蔬菜 / 蛋奶 / 乳制品</string>
+    <string name="ingredient_form_section_stock">库存信息</string>
+    <string name="ingredient_form_stored_at_label">入库时间</string>
+    <string name="ingredient_form_stored_at_select">选择</string>
+    <string name="ingredient_form_shelf_life_label">保质期天数</string>
+    <string name="ingredient_form_shelf_life_placeholder">正整数，单位：天</string>
+    <string name="ingredient_form_quantity_label">数量</string>
+    <string name="ingredient_form_quantity_placeholder">例如：3</string>
+    <string name="ingredient_form_unit_label">单位</string>
+    <string name="ingredient_form_unit_placeholder">个 / 克 / 袋</string>
+    <string name="ingredient_form_hint">数量支持小数（如 0.5 kg）；入库时间保存为当天 00:00 的时间戳。</string>
+    <string name="ingredient_add_submit">保存食材</string>
+    <string name="ingredient_add_note">保存后会写入本地 Room 数据库；相同名称的食材会归入同一品类，但每次入库保留独立批次与入库时间。</string>
+
+    <!-- 食材表单校验 -->
+    <string name="ingredient_validation_name_required">请输入食材名称</string>
+    <string name="ingredient_validation_name_too_long">名称不能超过 30 个字符</string>
+    <string name="ingredient_validation_category_required">请输入食材分类</string>
+    <string name="ingredient_validation_category_too_long">分类不能超过 20 个字符</string>
+    <string name="ingredient_validation_stored_at_required">请选择入库时间</string>
+    <string name="ingredient_validation_stored_at_future">入库时间不能晚于当前时间</string>
+    <string name="ingredient_validation_days_invalid">请输入整数天数</string>
+    <string name="ingredient_validation_days_positive">保质期必须大于 0 天</string>
+    <string name="ingredient_validation_days_too_long">保质期不能超过 36500 天</string>
+    <string name="ingredient_validation_quantity_invalid">请输入有效数量</string>
+    <string name="ingredient_validation_quantity_positive">数量必须大于 0</string>
+    <string name="ingredient_validation_quantity_range">数量超出可记录范围</string>
+    <string name="ingredient_validation_unit_required">请输入数量单位</string>
+    <string name="ingredient_validation_unit_too_long">单位不能超过 10 个字符</string>
+
+    <!-- 食材错误 -->
+    <string name="ingredient_error_conflict">数据冲突，请检查食材名称后重试</string>
+    <string name="ingredient_error_load">读取食材失败，请重试</string>
+    <string name="ingredient_error_save">保存失败，请重试</string>
+    <string name="ingredient_error_delete">删除失败，请重试</string>
+
+    <!-- 菜谱列表 -->
+    <string name="recipe_list_empty_all_title">还没有菜谱</string>
+    <string name="recipe_list_empty_no_ingredients_title">冰箱里还没有食材</string>
+    <string name="recipe_list_empty_no_recipes_title">还没有本地菜谱</string>
+    <string name="recipe_list_empty_recommended_title">暂无推荐菜谱</string>
+    <string name="recipe_list_empty_all_message">点击右上角“新增”，记录第一道菜谱。</string>
+    <string name="recipe_list_empty_no_ingredients_message">添加食材后查看推荐菜谱。</string>
+    <string name="recipe_list_empty_no_recipes_message">先到在线搜索保存一道菜谱，再回来查看推荐。</string>
+    <string name="recipe_list_empty_recommended_message">换一道菜谱，或先补充一些食材后再试。</string>
+    <string name="recipe_list_empty_no_ingredients_action">去添加食材</string>
+    <string name="recipe_list_empty_no_recipes_action">去在线搜索</string>
+    <string name="recipe_list_count_all">共 %1$d 道菜谱</string>
+    <string name="recipe_list_count_recommended">推荐 %1$d 道菜谱</string>
+    <string name="recipe_list_filter_all">全部菜谱</string>
+    <string name="recipe_list_filter_recommended">推荐菜谱</string>
+    <string name="recipe_list_needed_summary">所需：%1$s</string>
+    <string name="recipe_ingredients_none">暂无食材</string>
+    <string name="recipe_list_step_count">%1$d 步</string>
+    <string name="recipe_list_match_ready">%1$d/%2$d 已备齐</string>
+    <string name="recipe_list_match_no_list">没有食材清单，无法判断</string>
+    <string name="recipe_list_match_ready_full">食材齐全，可以开做</string>
+    <string name="recipe_list_match_missing">缺少：%1$s</string>
+
+    <!-- 菜谱匹配 -->
+    <string name="recipe_match_fully_cookable">完全可制作</string>
+    <string name="recipe_match_missing_one">缺少1种食材</string>
+    <string name="recipe_match_missing_many">缺少多种食材</string>
+
+    <!-- 菜谱共享段落 -->
+    <string name="recipe_section_ingredients">所需食材</string>
+    <string name="recipe_section_steps">做法</string>
+    <string name="recipe_meta_counts">%1$d 种食材 · %2$d 个步骤</string>
+    <string name="recipe_ingredient_bullet">•</string>
+
+    <!-- 菜谱详情 -->
+    <string name="recipe_detail_empty_title">没有找到这道菜谱</string>
+    <string name="recipe_detail_delete_dialog_title">删除这道菜谱？</string>
+    <string name="recipe_detail_delete_dialog_message">删除后无法恢复；食材库中的库存记录不会受到影响。</string>
+    <string name="recipe_detail_section_recipe">菜谱</string>
+    <string name="recipe_detail_match_ready_count">%1$d/%2$d 种食材已备齐</string>
+    <string name="recipe_detail_no_ingredients_in_fridge">冰箱里还没有食材，以下食材均标记为缺少；添加后会自动更新匹配状态。</string>
+    <string name="recipe_detail_no_ingredients">这道菜谱还没有填写食材。</string>
+    <string name="recipe_detail_no_steps">这道菜谱还没有填写做法。</string>
+    <string name="recipe_detail_match_note">匹配结果会随冰箱库存和菜谱内容自动刷新。</string>
+    <string name="recipe_detail_availability_have">已有</string>
+    <string name="recipe_detail_availability_missing">缺少</string>
+
+    <!-- 菜谱表单 -->
+    <string name="recipe_form_name_label">菜名</string>
+    <string name="recipe_form_name_placeholder">例如：番茄炒蛋</string>
+    <string name="recipe_form_add_ingredient">添加食材</string>
+    <string name="recipe_form_ingredients_note">食材名称会与食材库中的同名品类自动关联；暂无库存的食材也可以先写进菜谱。</string>
+    <string name="recipe_form_steps_label">步骤</string>
+    <string name="recipe_form_steps_placeholder">每行一步，例如：\n鸡蛋打散，加少许盐\n热锅下油，倒入蛋液炒熟</string>
+    <string name="recipe_form_steps_note">每行保存为一个步骤，保存时自动忽略空行。</string>
+    <string name="recipe_form_ingredient_index">食材 %1$d</string>
+    <string name="recipe_form_remove">移除</string>
+    <string name="recipe_form_ingredient_name_label">食材名称</string>
+    <string name="recipe_form_ingredient_name_placeholder">例如：番茄</string>
+    <string name="recipe_form_quantity_label">用量</string>
+    <string name="recipe_form_quantity_placeholder">例如：2</string>
+    <string name="recipe_form_unit_label">单位</string>
+    <string name="recipe_form_unit_placeholder">个 / 克 / 勺</string>
+    <string name="recipe_add_submit">保存菜谱</string>
+    <string name="recipe_add_note">菜谱会保存到本地 Room 数据库；所需食材关联到食材品类，而不是某一批库存，因此菜谱可以先于库存存在。</string>
+
+    <!-- 菜谱表单校验 -->
+    <string name="recipe_validation_name_required">请输入菜谱名称</string>
+    <string name="recipe_validation_name_too_long">菜谱名称不能超过 %1$d 个字符</string>
+    <string name="recipe_validation_steps_required">请至少填写一个做法步骤</string>
+    <string name="recipe_validation_steps_too_many">做法步骤不能超过 %1$d 步</string>
+    <string name="recipe_validation_steps_too_long">做法内容过长，请精简后重试</string>
+    <string name="recipe_validation_ingredient_name_required">请输入食材名称</string>
+    <string name="recipe_validation_ingredient_name_too_long">食材名称不能超过 %1$d 个字符</string>
+    <string name="recipe_validation_ingredient_duplicate">食材重复，请合并用量</string>
+    <string name="recipe_validation_quantity_invalid">请输入有效用量</string>
+    <string name="recipe_validation_quantity_positive">用量必须大于 0</string>
+    <string name="recipe_validation_quantity_range">用量超出可记录范围</string>
+    <string name="recipe_validation_unit_required">请输入单位</string>
+    <string name="recipe_validation_unit_too_long">单位不能超过 %1$d 个字符</string>
+    <string name="recipe_validation_ingredients_required">请至少添加一种食材</string>
+    <string name="recipe_validation_ingredients_too_many">所需食材不能超过 %1$d 种</string>
+    <string name="recipe_validation_ingredients_duplicate">食材名称不能重复</string>
+
+    <!-- 菜谱错误 -->
+    <string name="recipe_error_conflict">菜谱数据冲突，请检查食材是否重复后重试</string>
+    <string name="recipe_error_load">读取菜谱失败，请重试</string>
+    <string name="recipe_error_save">保存失败，请重试</string>
+    <string name="recipe_error_delete">删除失败，请重试</string>
+
+    <!-- 菜谱模型兜底 -->
+    <string name="recipe_ingredient_unknown_with_id">未知食材 #%1$d</string>
+    <string name="recipe_ingredient_unknown">未知食材</string>
+
+    <!-- 在线搜索 -->
+    <string name="online_search_empty_title">搜索在线菜谱</string>
+    <string name="online_search_empty_message">输入英文菜名开始搜索，例如 Arrabiata、Chicken。</string>
+    <string name="online_search_loading">正在搜索在线菜谱…</string>
+    <string name="online_search_no_results_title">没有找到相关菜谱</string>
+    <string name="online_search_no_results_message">换一个关键词试试，或回到本地菜谱手动新增。</string>
+    <string name="online_search_error_title">搜索失败</string>
+    <string name="online_search_network_dialog_title">网络请求失败</string>
+    <string name="online_search_network_dialog_message">%1$s\n\n本地菜谱仍可正常使用。</string>
+    <string name="online_search_query_label">菜名</string>
+    <string name="online_search_query_placeholder">例如 Arrabiata</string>
+    <string name="online_search_button_searching">搜索中</string>
+    <string name="online_search_button_refreshing">刷新中</string>
+    <string name="online_search_button_search">搜索</string>
+    <string name="online_search_data_note">数据来自 TheMealDB 公开接口，需要网络；本地菜谱不受影响。</string>
+    <string name="online_search_result_count">找到 %1$d 道在线菜谱</string>
+    <string name="online_search_chevron">›</string>
+    <string name="online_search_query_required">请输入要搜索的菜名</string>
+    <string name="online_search_query_too_long">搜索关键词不能超过 %1$d 个字符</string>
+
+    <!-- 在线菜谱详情 -->
+    <string name="online_recipe_detail_empty_title">没有找到这道在线菜谱</string>
+    <string name="online_recipe_detail_empty_message">它可能已下架，返回搜索页换一道菜试试。</string>
+    <string name="online_recipe_detail_dialog_title">提示</string>
+    <string name="online_recipe_detail_dialog_message">%1$s\n\n你可以关闭提示后重试，或返回使用本地菜谱。</string>
+    <string name="online_recipe_detail_section">在线菜谱</string>
+    <string name="online_recipe_detail_source">来源：TheMealDB · 在线数据</string>
+    <string name="online_recipe_detail_no_ingredients">该菜谱未提供食材清单。</string>
+    <string name="online_recipe_detail_no_steps">该菜谱未提供做法步骤，暂时无法保存到本地。</string>
+    <string name="online_recipe_detail_saved">已保存到本地</string>
+    <string name="online_recipe_detail_saving">保存中…</string>
+    <string name="online_recipe_detail_save">保存到本地</string>
+    <string name="online_recipe_detail_save_note">保存后会写入本地 Room 数据库，可在“菜谱库”中查看、编辑或删除。</string>
+    <string name="online_recipe_measure_default">适量</string>
+    <string name="online_recipe_detail_saved_message">已保存到本地菜谱</string>
+    <string name="online_recipe_detail_save_failed">保存失败，请稍后重试</string>
+
+    <!-- 设置 -->
+    <string name="settings_empty_title">暂无设置</string>
+    <string name="settings_empty_message">设置读取完成后会显示在这里。</string>
+    <string name="settings_section_reminder">保质期提醒</string>
+    <string name="settings_reminder_note">提醒由 WorkManager 每日执行；系统省电策略可能让实际时间稍有延后。</string>
+    <string name="settings_section_notification">通知</string>
+    <string name="settings_notification_toggle">过期通知</string>
+    <string name="settings_notification_toggle_note">关闭后不再发送到期提醒，食材状态仍可查看。</string>
+    <string name="settings_about_entry">关于冰箱管家</string>
+    <string name="settings_about_entry_subtitle">版本、功能说明与数据边界</string>
+    <string name="settings_about_view">查看</string>
+    <string name="settings_datastore_note">设置通过 Preferences DataStore 保存在本机；修改后会立即重排下一次提醒任务。</string>
+    <string name="settings_section_permission">系统通知权限</string>
+    <string name="settings_permission_granted">已开启</string>
+    <string name="settings_permission_denied">未开启</string>
+    <string name="settings_permission_granted_note">到期提醒可以正常推送。</string>
+    <string name="settings_permission_denied_note">到期提醒无法推送；App 内食材状态仍可正常查看。</string>
+    <string name="settings_reminder_days_title">提前提醒天数</string>
+    <string name="settings_reminder_days_range">默认 3 天，范围 %1$d–%2$d 天</string>
+    <string name="settings_decrease">-</string>
+    <string name="settings_reminder_days_value">%1$d 天</string>
+    <string name="settings_increase">+</string>
+    <string name="settings_reminder_time_title">每日提醒时间</string>
+    <string name="settings_reminder_time_subtitle">WorkManager 每日期望执行时间</string>
+    <string name="settings_load_failed">读取设置失败，请稍后重试</string>
+    <string name="settings_unavailable">设置暂时不可用，请稍后重试</string>
+    <string name="settings_saved">设置已保存</string>
+    <string name="settings_save_failed">保存失败，请稍后重试</string>
+
+    <!-- 关于 -->
+    <string name="about_version">版本 %1$s</string>
+    <string name="about_tagline">一个本地优先的食材与菜谱管理 App。</string>
+    <string name="about_section_features">功能说明</string>
+    <string name="about_feature_inventory">• 食材库存：入库时间、保质期、数量与单位管理。</string>
+    <string name="about_feature_recipes">• 菜谱：手动录入、在线搜索并保存到本地。</string>
+    <string name="about_feature_recommend">• 推荐：按现有食材匹配完全可做/缺少食材的菜谱。</string>
+    <string name="about_feature_reminder">• 提醒：WorkManager 每日检查，临期食材合并通知。</string>
+    <string name="about_feature_dashboard">• 看板：独立 App 通过只读 ContentProvider 读取库存并导出 CSV。</string>
+    <string name="about_section_privacy">数据与隐私</string>
+    <string name="about_privacy_storage">食材与菜谱保存在本机 Room 数据库；在线搜索仅在用户主动搜索时请求 TheMealDB。</string>
+    <string name="about_privacy_dashboard">看板只读取主 App 通过 signature 权限暴露的库存投影，不直接访问主 App 私有数据库。</string>
+    <string name="about_health_note">健康提醒不能替代实际储存条件判断；请结合食材状态与包装说明使用。</string>
+
+    <!-- 通知权限提示条 -->
+    <string name="notification_banner_title">通知权限未开启</string>
+    <string name="notification_banner_message">到期提醒无法推送；食材状态仍可正常查看。</string>
+    <string name="notification_banner_enable">开启</string>
+    <string name="notification_rationale_title">开启保质期提醒</string>
+    <string name="notification_rationale_message">允许通知后，食材到期前会收到一条合并提醒。提醒天数可在设置页调整。拒绝也不影响查看和管理食材。</string>
+    <string name="notification_rationale_enable">开启通知</string>
+    <string name="notification_rationale_later">暂不开启</string>
+    <string name="notification_denied_title">通知未开启</string>
+    <string name="notification_denied_message_ask_again">到期提醒将无法推送；你仍可在食材列表查看新鲜度。可以再次申请，或稍后在通知提示条中开启。</string>
+    <string name="notification_denied_message_go_settings">通知权限已被拒绝，到期提醒无法推送。可前往系统设置手动开启， App 其他功能不受影响。</string>
+    <string name="notification_denied_ask_again">再次申请</string>
+    <string name="notification_denied_later">以后再说</string>
 </resources>

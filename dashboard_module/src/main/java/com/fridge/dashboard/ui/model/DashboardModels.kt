@@ -1,5 +1,6 @@
 package com.fridge.dashboard.ui.model
 
+import androidx.annotation.StringRes
 import com.fridge.dashboard.data.model.DashboardIngredient
 
 /**
@@ -52,8 +53,9 @@ sealed interface DashboardExportResult {
         val contentUri: String,
     ) : DashboardExportResult
 
+    /** 失败只携带字符串资源 id：ViewModel 不持有用户可见文案，渲染在 Compose 层完成。 */
     data class Failure(
-        val message: String,
+        @StringRes val messageRes: Int,
     ) : DashboardExportResult
 }
 
@@ -66,9 +68,10 @@ sealed interface DashboardExportResult {
 sealed interface DashboardUiState {
     data object Loading : DashboardUiState
     data object Empty : DashboardUiState
+    /** 错误态只携带字符串资源 id，统一由 Compose 层 stringResource 渲染。 */
     data class Error(
-        val title: String,
-        val message: String,
+        @StringRes val titleRes: Int,
+        @StringRes val messageRes: Int,
     ) : DashboardUiState
 
     data class Success(

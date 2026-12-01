@@ -1,34 +1,25 @@
 package com.fridge.main.ui.common
 
-import android.util.Log
 import androidx.navigation.NavHostController
 import androidx.navigation.NavOptionsBuilder
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
+import com.fridge.core.error.AppErrorReporter
+import com.fridge.core.R as CoreR
 
 /**
- * 全局 UI 错误总线。
+ * 主 App 对共享错误总线的薄封装。
  *
- * 数据库和网络异常分别在 Repository/ViewModel 中映射为页面状态；这里集中处理
- * 页面跳转等“非数据层”异常，由根 Scaffold 的 SnackbarHost 统一提示。
- * 只报告可恢复异常，不替换 Android 默认的未捕获异常处理器，避免掩盖真正的崩溃。
+ * 消息流与上报实现位于 `:core`，看板也可以复用；本文件只保留
+ * NavController 的安全跳转扩展，集中处理路由异常，避免页面各自 try/catch。
  */
 object AppErrorHandler {
-
-    private const val TAG = "FridgeApp"
-
-    private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 4)
-    val messages = _messages.asSharedFlow()
+    val messages = AppErrorReporter.messages
 
     fun report(message: String, throwable: Throwable? = null) {
-        Log.w(TAG, message, throwable)
-        _messages.tryEmit(message)
+        AppErrorReporter.report(message, throwable)
     }
 }
 
-/**
- * 安全跳转：路由不存在、NavController 状态非法时不让 App 闪退，只给出友好提示。
- */
+/** 安全跳转：路由不存在或 NavController 状态非法时提示，不让 App 闪退。 */
 fun NavHostController.safeNavigate(
     route: String,
     builder: NavOptionsBuilder.() -> Unit = {},
@@ -36,9 +27,9 @@ fun NavHostController.safeNavigate(
     try {
         navigate(route, builder)
     } catch (error: IllegalArgumentException) {
-        AppErrorHandler.report("页面打开失败，请返回后重试", error)
+        AppErrorReporter.report(context.getString(CoreR.string.error_page_open), error)
     } catch (error: IllegalStateException) {
-        AppErrorHandler.report("页面暂时无法打开，请稍后重试", error)
+        AppErrorReporter.report(context.getString(CoreR.string.error_page_unavailable), error)
     }
 }
 
@@ -47,7 +38,7 @@ fun NavHostController.safePopBackStack() {
     try {
         popBackStack()
     } catch (error: IllegalStateException) {
-        AppErrorHandler.report("返回失败，请稍后重试", error)
+        AppErrorReporter.report(context.getString(CoreR.string.error_back_failed), error)
     }
 }
 
@@ -56,6 +47,6 @@ fun NavHostController.safeNavigateUp() {
     try {
         navigateUp()
     } catch (error: IllegalStateException) {
-        AppErrorHandler.report("返回失败，请稍后重试", error)
+        AppErrorReporter.report(context.getString(CoreR.string.error_back_failed), error)
     }
 }

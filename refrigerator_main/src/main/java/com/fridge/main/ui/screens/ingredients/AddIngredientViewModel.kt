@@ -1,10 +1,12 @@
 package com.fridge.main.ui.screens.ingredients
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import com.fridge.main.R
 import com.fridge.main.data.repository.IngredientRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,8 +30,10 @@ data class AddIngredientUiState(
  */
 class AddIngredientViewModel(
     private val repository: IngredientRepository,
+    context: Context,
 ) : ViewModel() {
 
+    private val appContext = context.applicationContext
     private val _uiState = MutableStateFlow(AddIngredientUiState())
     val uiState: StateFlow<AddIngredientUiState> = _uiState.asStateFlow()
 
@@ -37,7 +41,7 @@ class AddIngredientViewModel(
     private var hasAttemptedSave = false
 
     fun onFormChange(form: IngredientFormState) {
-        val nextForm = if (hasAttemptedSave) form.validated() else form
+        val nextForm = if (hasAttemptedSave) form.validated(appContext) else form
         _uiState.update { it.copy(form = nextForm, errorMessage = null) }
     }
 
@@ -46,7 +50,7 @@ class AddIngredientViewModel(
         if (current.isSaving || current.savedId != null) return
 
         hasAttemptedSave = true
-        val validated = current.form.validated()
+        val validated = current.form.validated(appContext)
         if (validated.hasErrors) {
             _uiState.update { it.copy(form = validated, errorMessage = null) }
             return
@@ -68,7 +72,10 @@ class AddIngredientViewModel(
                     _uiState.update {
                         it.copy(
                             isSaving = false,
-                            errorMessage = error.toIngredientMessage("保存失败，请重试"),
+                            errorMessage = error.toIngredientMessage(
+                                appContext,
+                                appContext.getString(R.string.ingredient_error_save),
+                            ),
                         )
                     }
                 },
@@ -77,8 +84,11 @@ class AddIngredientViewModel(
     }
 
     companion object {
-        fun factory(repository: IngredientRepository): ViewModelProvider.Factory = viewModelFactory {
-            initializer { AddIngredientViewModel(repository) }
+        fun factory(
+            repository: IngredientRepository,
+            context: Context,
+        ): ViewModelProvider.Factory = viewModelFactory {
+            initializer { AddIngredientViewModel(repository, context) }
         }
     }
 }

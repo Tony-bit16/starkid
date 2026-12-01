@@ -24,9 +24,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
+import com.fridge.core.R as CoreR
+import com.fridge.main.R
 import com.fridge.main.domain.matching.RecipeMatchResult
 import com.fridge.main.ui.common.ScreenStateContent
 import com.fridge.main.ui.components.RefreshableContent
@@ -51,23 +54,28 @@ fun RecipeListScreen(
     modifier: Modifier = Modifier,
 ) {
     val emptyTitle = when {
-        uiState.filter == RecipeListFilter.ALL -> "还没有菜谱"
-        uiState.emptyReason == RecipeListEmptyReason.NO_INGREDIENTS -> "冰箱里还没有食材"
-        uiState.emptyReason == RecipeListEmptyReason.NO_RECIPES -> "还没有本地菜谱"
-        else -> "暂无推荐菜谱"
+        uiState.filter == RecipeListFilter.ALL -> stringResource(R.string.recipe_list_empty_all_title)
+        uiState.emptyReason == RecipeListEmptyReason.NO_INGREDIENTS ->
+            stringResource(R.string.recipe_list_empty_no_ingredients_title)
+        uiState.emptyReason == RecipeListEmptyReason.NO_RECIPES ->
+            stringResource(R.string.recipe_list_empty_no_recipes_title)
+        else -> stringResource(R.string.recipe_list_empty_recommended_title)
     }
     val emptyMessage = when {
-        uiState.filter == RecipeListFilter.ALL -> "点击右上角“新增”，记录第一道菜谱。"
-        uiState.emptyReason == RecipeListEmptyReason.NO_INGREDIENTS -> "添加食材后查看推荐菜谱。"
+        uiState.filter == RecipeListFilter.ALL -> stringResource(R.string.recipe_list_empty_all_message)
+        uiState.emptyReason == RecipeListEmptyReason.NO_INGREDIENTS ->
+            stringResource(R.string.recipe_list_empty_no_ingredients_message)
         uiState.emptyReason == RecipeListEmptyReason.NO_RECIPES ->
-            "先到在线搜索保存一道菜谱，再回来查看推荐。"
-        else -> "换一道菜谱，或先补充一些食材后再试。"
+            stringResource(R.string.recipe_list_empty_no_recipes_message)
+        else -> stringResource(R.string.recipe_list_empty_recommended_message)
     }
     val emptyActionLabel = when {
         uiState.filter == RecipeListFilter.RECOMMENDED &&
-            uiState.emptyReason == RecipeListEmptyReason.NO_INGREDIENTS -> "去添加食材"
+            uiState.emptyReason == RecipeListEmptyReason.NO_INGREDIENTS ->
+            stringResource(R.string.recipe_list_empty_no_ingredients_action)
         uiState.filter == RecipeListFilter.RECOMMENDED &&
-            uiState.emptyReason == RecipeListEmptyReason.NO_RECIPES -> "去在线搜索"
+            uiState.emptyReason == RecipeListEmptyReason.NO_RECIPES ->
+            stringResource(R.string.recipe_list_empty_no_recipes_action)
         else -> null
     }
     val onEmptyAction: (() -> Unit)? = when {
@@ -100,15 +108,19 @@ fun RecipeListScreen(
             ) {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    contentPadding = PaddingValues(
+                        start = dimensionResource(CoreR.dimen.fridge_screen_padding),
+                        end = dimensionResource(CoreR.dimen.fridge_screen_padding),
+                        bottom = dimensionResource(CoreR.dimen.fridge_screen_padding),
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(dimensionResource(CoreR.dimen.fridge_space_12)),
                 ) {
                     item {
                         Text(
                             text = if (uiState.filter == RecipeListFilter.ALL) {
-                                "共 ${items.size} 道菜谱"
+                                stringResource(R.string.recipe_list_count_all, items.size)
                             } else {
-                                "推荐 ${items.size} 道菜谱"
+                                stringResource(R.string.recipe_list_count_recommended, items.size)
                             },
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -134,14 +146,17 @@ private fun RecipeFilterRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(
+                horizontal = dimensionResource(CoreR.dimen.fridge_screen_padding),
+                vertical = dimensionResource(CoreR.dimen.fridge_space_8),
+            ),
+        horizontalArrangement = Arrangement.spacedBy(dimensionResource(CoreR.dimen.fridge_space_8)),
     ) {
         RecipeListFilter.entries.forEach { filter ->
             FilterChip(
                 selected = selected == filter,
                 onClick = { onSelected(filter) },
-                label = { Text(filter.label) },
+                label = { Text(stringResource(filter.labelRes)) },
             )
         }
     }
@@ -159,15 +174,17 @@ private fun RecipeCard(
             .clickable(onClick = onClick),
         shape = MaterialTheme.shapes.large,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = dimensionResource(CoreR.dimen.fridge_card_elevation),
+        ),
     ) {
         Row(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(dimensionResource(CoreR.dimen.fridge_space_16)),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             // 菜名首字作为占位图标，避免为每道菜引入图片资源。
             Surface(
-                modifier = Modifier.size(44.dp),
+                modifier = Modifier.size(dimensionResource(R.dimen.main_avatar_size)),
                 shape = CircleShape,
                 color = MaterialTheme.colorScheme.primaryContainer,
                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
@@ -181,7 +198,7 @@ private fun RecipeCard(
                 }
             }
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(dimensionResource(CoreR.dimen.fridge_space_12)))
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -193,24 +210,32 @@ private fun RecipeCard(
                 if (item.match != null) {
                     MatchSummary(
                         match = item.match,
-                        modifier = Modifier.padding(top = 6.dp),
+                        modifier = Modifier.padding(
+                            top = dimensionResource(CoreR.dimen.fridge_shape_extra_small),
+                        ),
                     )
                 } else {
+                    val noneLabel = stringResource(R.string.recipe_ingredients_none)
                     Text(
-                        text = "所需：${recipe.ingredientSummary}",
+                        text = stringResource(
+                            R.string.recipe_list_needed_summary,
+                            recipe.ingredientSummary.ifEmpty { noneLabel },
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = 6.dp),
+                        modifier = Modifier.padding(
+                            top = dimensionResource(CoreR.dimen.fridge_shape_extra_small),
+                        ),
                     )
                 }
             }
 
-            Spacer(modifier = Modifier.width(12.dp))
+            Spacer(modifier = Modifier.width(dimensionResource(CoreR.dimen.fridge_space_12)))
 
             Text(
-                text = "${recipe.stepCount} 步",
+                text = stringResource(R.string.recipe_list_step_count, recipe.stepCount),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
             )
@@ -226,33 +251,40 @@ private fun MatchSummary(
     Column(modifier = modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             RecipeMatchBadge(level = match.level)
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(dimensionResource(CoreR.dimen.fridge_space_8)))
             Text(
-                text = "${match.availableCount}/${match.totalCount} 已备齐",
+                text = stringResource(
+                    R.string.recipe_list_match_ready,
+                    match.availableCount,
+                    match.totalCount,
+                ),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         if (match.totalCount == 0) {
             Text(
-                text = "没有食材清单，无法判断",
+                text = stringResource(R.string.recipe_list_match_no_list),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(top = 4.dp),
+                modifier = Modifier.padding(top = dimensionResource(CoreR.dimen.fridge_space_4)),
             )
         } else if (match.missingIngredients.isEmpty()) {
             Text(
-                text = "食材齐全，可以开做",
+                text = stringResource(R.string.recipe_list_match_ready_full),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(top = 4.dp),
+                modifier = Modifier.padding(top = dimensionResource(CoreR.dimen.fridge_space_4)),
             )
         } else {
             Text(
-                text = "缺少：${match.missingIngredients.joinToString("、")}",
+                text = stringResource(
+                    R.string.recipe_list_match_missing,
+                    match.missingIngredients.joinToString("、"),
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(top = 4.dp),
+                modifier = Modifier.padding(top = dimensionResource(CoreR.dimen.fridge_space_4)),
             )
         }
     }
