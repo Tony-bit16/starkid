@@ -100,6 +100,10 @@
 - [项目目录结构](docs/PROJECT_STRUCTURE.md)
 - [功能清单](docs/FEATURES.md)
 - [版本更新记录](docs/CHANGELOG.md)
+- [交付：录屏脚本](docs/DELIVERY_DEMO_SCRIPTS.md)
+- [交付：开发文档大纲](docs/DELIVERY_DEV_DOC_OUTLINE.md)
+- [交付：答辩 PPT 大纲](docs/DELIVERY_PPT_OUTLINE.md)
+- [交付：功能清单/已知问题/亮点/答辩重点](docs/DELIVERY_FEATURES_ISSUES_HIGHLIGHTS.md)
 
 ## 构建
 

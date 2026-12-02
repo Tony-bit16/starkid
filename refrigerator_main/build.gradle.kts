@@ -25,6 +25,9 @@ android {
 
     buildTypes {
         release {
+            // Release 测试包：用本机 debug keystore 签名，便于直接安装到真机/模拟器验收；
+            // 正式发布时替换为生产 keystore（keystore 文件不入库）。
+            signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

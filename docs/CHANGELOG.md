@@ -2,7 +2,16 @@
 
 > 按开发轮次记录。提交哈希对应 `main` 分支的实际 Git 历史。
 
-## 第十六轮：全项目重构与资源统一（本轮）
+## 第十七轮：项目最终验收收尾与交付素材（本轮）
+
+- 目标提交 `docs: 项目最终收尾，整理交付文档与演示素材`。
+- 清理审计：全项目无调试日志/TODO/临时代码；仓库无 bak/tmp/备份残留。
+- Release 测试包：两 App release buildType 增加 debug keystore 签名（注释说明正式发包换生产 keystore）；`assembleRelease` 产出 refrigerator_main-release.apk（10.4MB）与 dashboard_module-release.apk（8.8MB）。
+- 运行验证：Pixel_7 模拟器安装双包成功、双进程存活、crash buffer 空；主 App 列表与通知权限降级横幅、看板指标卡/饼图/趋势空态截图取证（screenshots/release_*.png，不入库）。
+- 新增交付文档四件套：录屏脚本（双 App 各 3 分钟分镜+话术）、开发文档八部分大纲、答辩 PPT 11 页大纲、功能清单/已知问题/代码亮点/答辩重点。
+- 数据库章节大纲与 Entity 源码逐字段核对（ingredients/ingredient_types/recipes/recipe_ingredients 四表）。
+
+## 第十六轮：全项目重构与资源统一
 
 - 目标提交 `refactor: 抽取公共工具类，统一资源规范，优化代码架构`。
 - 新增共享 Android library `:core`（`com.fridge.core`）：主题基座、日期计算、通知权限、错误映射/上报、网络基类、数量格式化、图表样式 `ChartStyles`、文件工具 `DownloadFiles`、共享 colors/dimens/strings。
