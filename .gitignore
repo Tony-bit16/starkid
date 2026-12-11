@@ -45,3 +45,9 @@ Thumbs.db
 
 # 本机验收截图 / UI dump
 screenshots/
+
+# 交付打包目录（APK/录屏等大文件，不入库）
+delivery/pack/
+
+# Office 渲染预览临时目录
+.dsh-office-*/
