@@ -12,11 +12,12 @@ pack/
 │  └─ dashboard_module-release.apk       伴生看板 Release 测试包
 ├─ video/                                 录屏（主 App / 看板 各约 3 分钟，待录）
 ├─ ppt/冰箱管家_答辩PPT.pptx               答辩 PPT（11 正页 + 3 备用页）
+├─ doc/冰箱管家_开发文档.docx             开发文档正文（八部分+附录，14 页）
 ├─ doc/冰箱管家_答辩问答卷.docx             问答卷（15 组问答 + 代码讲解清单 + 解释口径）
 ├─ doc/DELIVERY_DEV_DOC_OUTLINE.md         开发文档八部分大纲
 ├─ doc/DELIVERY_FEATURES_ISSUES_HIGHLIGHTS.md  功能清单/已知问题/亮点/答辩重点
 ├─ doc/DELIVERY_DEMO_SCRIPTS.md            录屏分镜脚本
-├─ doc/GIT_LOG_APPENDIX.md                 Git 提交记录附录（19 次提交+里程碑映射）
+├─ doc/GIT_LOG_APPENDIX.md                 Git 提交记录附录（20 次提交+里程碑映射）
 └─ README_PACK.md                          本清单
 ```
 
@@ -30,9 +31,9 @@ pack/
 
 | 学校要求 | 位置 |
 |---|---|
-| 源码 Git 仓库 | 上表远程地址，19+ 次提交贯穿全程 |
+| 源码 Git 仓库 | 上表远程地址，20 次提交贯穿全程 |
 | APK | pack/apk/ |
 | 录屏（双 App 各约 3 分钟） | pack/video/（按 doc/DELIVERY_DEMO_SCRIPTS.md 分镜） |
 | 答辩 PPT | pack/ppt/ |
 | 问答卷 | pack/doc/冰箱管家_答辩问答卷.docx |
-| 开发文档 | pack/doc/ 大纲 + 仓库 docs/ 八份全文 |
+| 开发文档 | pack/doc/冰箱管家_开发文档.docx 正文 + 大纲 + 仓库 docs/ 八份全文 |
