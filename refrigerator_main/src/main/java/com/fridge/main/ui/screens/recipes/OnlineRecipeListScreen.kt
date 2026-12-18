@@ -250,19 +250,6 @@ private fun OnlineSearchHeader(
                 )
             }
         }
-        // 中文关键词翻译提示：让用户知道实际发出去的英文检索词是什么。
-        uiState.translatedKeyword?.let { english ->
-            Text(
-                text = stringResource(
-                    R.string.online_search_translated_note,
-                    uiState.query.trim(),
-                    english,
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(top = dimensionResource(CoreR.dimen.fridge_space_4)),
-            )
-        }
         Text(
             text = stringResource(R.string.online_search_data_note),
             style = MaterialTheme.typography.bodySmall,
@@ -377,7 +364,7 @@ private fun OnlineRecipeCard(
                     overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    text = "${recipe.category} · ${recipe.area}",
+                    text = recipe.category,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -385,11 +372,7 @@ private fun OnlineRecipeCard(
                     modifier = Modifier.padding(top = dimensionResource(CoreR.dimen.fridge_space_4)),
                 )
                 Text(
-                    text = stringResource(
-                        R.string.recipe_meta_counts,
-                        recipe.ingredients.size,
-                        recipe.steps.size,
-                    ),
+                    text = stringResource(R.string.online_search_tap_detail),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(top = dimensionResource(CoreR.dimen.fridge_space_4)),

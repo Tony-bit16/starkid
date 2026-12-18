@@ -65,13 +65,14 @@ class FridgeApplication : Application() {
     }
 
     /**
-     * 在线菜谱仓库复用本地菜谱仓库，保存时仍走与手动新增相同的校验/事务逻辑。
-     * 接口客户端是懒加载单例，未打开在线搜索时不会发起任何网络请求。
+     * 在线菜谱仓库：搜索从本地索引过滤，详情从 GitHub 获取 Markdown。
+     * 保存时仍走与手动新增相同的校验/事务逻辑。
      */
     val onlineRecipeRepository: OnlineRecipeRepository by lazy(LazyThreadSafetyMode.SYNCHRONIZED) {
         DefaultOnlineRecipeRepository(
             api = RecipeApiClient.api,
             recipeRepository = recipeRepository,
+            context = this,
         )
     }
 }

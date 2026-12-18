@@ -129,7 +129,7 @@ private fun OnlineRecipeDetailContent(
                 fontWeight = FontWeight.SemiBold,
             )
             Text(
-                text = "${recipe.category} · ${recipe.area}",
+                text = recipe.category,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = dimensionResource(CoreR.dimen.fridge_space_4)),

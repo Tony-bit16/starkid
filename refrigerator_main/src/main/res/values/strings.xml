@@ -132,6 +132,7 @@
     <string name="recipe_section_ingredients">所需食材</string>
     <string name="recipe_section_steps">做法</string>
     <string name="recipe_meta_counts">%1$d 种食材 · %2$d 个步骤</string>
+    <string name="online_search_tap_detail">点击查看详情 ›</string>
     <string name="recipe_ingredient_bullet">•</string>
 
     <!-- 菜谱详情 -->
@@ -195,36 +196,34 @@
     <string name="recipe_ingredient_unknown">未知食材</string>
 
     <!-- 在线搜索 -->
-    <string name="online_search_empty_title">搜索在线菜谱</string>
-    <string name="online_search_empty_message">输入中文食材词或英文菜名开始搜索，例如 鸡肉、牛肉、Chicken。</string>
-    <string name="online_search_loading">正在搜索在线菜谱…</string>
+    <string name="online_search_empty_title">搜索中文菜谱</string>
+    <string name="online_search_empty_message">输入菜名关键词开始搜索，例如 红烧肉、西红柿、宫保鸡丁。</string>
+    <string name="online_search_loading">正在搜索菜谱…</string>
     <string name="online_search_no_results_title">没有找到相关菜谱</string>
     <string name="online_search_no_results_message">换一个关键词试试，或回到本地菜谱手动新增。</string>
     <string name="online_search_error_title">搜索失败</string>
     <string name="online_search_network_dialog_title">网络请求失败</string>
     <string name="online_search_network_dialog_message">%1$s\n\n本地菜谱仍可正常使用。</string>
     <string name="online_search_query_label">菜名</string>
-    <string name="online_search_query_placeholder">例如 鸡肉 / Arrabiata</string>
+    <string name="online_search_query_placeholder">例如 红烧肉、西红柿炒鸡蛋</string>
     <string name="online_search_button_searching">搜索中</string>
     <string name="online_search_button_refreshing">刷新中</string>
     <string name="online_search_button_search">搜索</string>
-    <string name="online_search_data_note">数据来自 TheMealDB 公开接口（英文菜谱库）；输入中文会自动转为英文关键词检索，本地菜谱不受影响。</string>
-    <string name="online_search_translated_note">中文关键词「%1$s」已转为英文检索词 %2$s</string>
-    <string name="online_search_chinese_unsupported">在线来源是英文菜谱库，暂时认不出「%1$s」，请点下方热门关键词或输入英文菜名</string>
+    <string name="online_search_data_note">数据来自 HowToCook 开源中文菜谱库；搜索为本地过滤，查看详情需联网。</string>
     <string name="online_search_hot_title">热门搜索</string>
     <string-array name="online_search_hot_keywords">
-        <item>鸡肉</item>
-        <item>牛肉</item>
-        <item>猪肉</item>
-        <item>鱼</item>
-        <item>虾</item>
-        <item>鸡蛋</item>
-        <item>土豆</item>
-        <item>番茄</item>
-        <item>蛋糕</item>
-        <item>汤</item>
-        <item>咖喱</item>
-        <item>沙拉</item>
+        <item>红烧肉</item>
+        <item>宫保鸡丁</item>
+        <item>西红柿炒鸡蛋</item>
+        <item>水煮鱼</item>
+        <item>麻婆豆腐</item>
+        <item>糖醋排骨</item>
+        <item>酸辣土豆丝</item>
+        <item>蛋炒饭</item>
+        <item>可乐鸡翅</item>
+        <item>回锅肉</item>
+        <item>鱼香肉丝</item>
+        <item>清蒸鲈鱼</item>
     </string-array>
     <string name="online_search_result_count">找到 %1$d 道在线菜谱</string>
     <string name="online_search_chevron">›</string>
@@ -237,7 +236,7 @@
     <string name="online_recipe_detail_dialog_title">提示</string>
     <string name="online_recipe_detail_dialog_message">%1$s\n\n你可以关闭提示后重试，或返回使用本地菜谱。</string>
     <string name="online_recipe_detail_section">在线菜谱</string>
-    <string name="online_recipe_detail_source">来源：TheMealDB · 在线数据</string>
+    <string name="online_recipe_detail_source">来源：HowToCook 开源中文菜谱</string>
     <string name="online_recipe_detail_no_ingredients">该菜谱未提供食材清单。</string>
     <string name="online_recipe_detail_no_steps">该菜谱未提供做法步骤，暂时无法保存到本地。</string>
     <string name="online_recipe_detail_saved">已保存到本地</string>

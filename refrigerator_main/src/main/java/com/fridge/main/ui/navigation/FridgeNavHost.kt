@@ -186,7 +186,9 @@ fun FridgeNavHost(
                 onRefresh = viewModel::refresh,
                 onRetry = viewModel::retry,
                 onRecipeClick = { mealId ->
-                    navController.safeNavigate(Routes.onlineRecipeDetail(mealId))
+                    // path 含 "/"，必须 URL 编码否则 NavController 会把它当路由分隔符
+                    val encoded = java.net.URLEncoder.encode(mealId, "UTF-8")
+                    navController.safeNavigate(Routes.onlineRecipeDetail(encoded))
                 },
                 onDismissErrorDialog = viewModel::dismissErrorDialog,
             )
@@ -196,7 +198,10 @@ fun FridgeNavHost(
             route = Routes.ONLINE_RECIPE_DETAIL,
             arguments = listOf(navArgument("mealId") { type = NavType.StringType }),
         ) { backStackEntry ->
-            val mealId = backStackEntry.arguments?.getString("mealId").orEmpty()
+            // 导航时 URL 编码了 path，这里解码还原
+            val mealId = java.net.URLDecoder.decode(
+                backStackEntry.arguments?.getString("mealId").orEmpty(), "UTF-8"
+            )
             val viewModel: OnlineRecipeDetailViewModel = viewModel(
                 factory = OnlineRecipeDetailViewModel.factory(onlineRecipeRepository, mealId, application),
             )

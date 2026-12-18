@@ -1,0 +1,410 @@
+[
+  {
+    "name": "西红柿炒鸡蛋",
+    "category": "蔬菜类",
+    "path": "dishes/vegetable_dish/西红柿炒鸡蛋.md",
+    "file": "r0001.md"
+  },
+  {
+    "name": "凉拌黄瓜",
+    "category": "蔬菜类",
+    "path": "dishes/vegetable_dish/凉拌黄瓜.md",
+    "file": ""
+  },
+  {
+    "name": "酸辣土豆丝",
+    "category": "蔬菜类",
+    "path": "dishes/vegetable_dish/酸辣土豆丝.md",
+    "file": "r0003.md"
+  },
+  {
+    "name": "蒜蓉西兰花",
+    "category": "蔬菜类",
+    "path": "dishes/vegetable_dish/蒜蓉西兰花.md",
+    "file": ""
+  },
+  {
+    "name": "蚝油生菜",
+    "category": "蔬菜类",
+    "path": "dishes/vegetable_dish/蚝油生菜.md",
+    "file": ""
+  },
+  {
+    "name": "地三鲜",
+    "category": "蔬菜类",
+    "path": "dishes/vegetable_dish/地三鲜/地三鲜.md",
+    "file": ""
+  },
+  {
+    "name": "干锅花菜",
+    "category": "蔬菜类",
+    "path": "dishes/vegetable_dish/干锅花菜/干锅花菜.md",
+    "file": ""
+  },
+  {
+    "name": "手撕包菜",
+    "category": "蔬菜类",
+    "path": "dishes/vegetable_dish/手撕包菜/手撕包菜.md",
+    "file": ""
+  },
+  {
+    "name": "松仁玉米",
+    "category": "蔬菜类",
+    "path": "dishes/vegetable_dish/松仁玉米.md",
+    "file": ""
+  },
+  {
+    "name": "清炒花菜",
+    "category": "蔬菜类",
+    "path": "dishes/vegetable_dish/清炒花菜.md",
+    "file": ""
+  },
+  {
+    "name": "虎皮青椒",
+    "category": "蔬菜类",
+    "path": "dishes/vegetable_dish/虎皮青椒/虎皮青椒.md",
+    "file": ""
+  },
+  {
+    "name": "韭菜炒蛋",
+    "category": "蔬菜类",
+    "path": "dishes/vegetable_dish/韭菜炒蛋/韭菜炒蛋.md",
+    "file": ""
+  },
+  {
+    "name": "菠菜炒鸡蛋",
+    "category": "蔬菜类",
+    "path": "dishes/vegetable_dish/菠菜炒鸡蛋/菠菜炒鸡蛋.md",
+    "file": ""
+  },
+  {
+    "name": "洋葱炒鸡蛋",
+    "category": "蔬菜类",
+    "path": "dishes/vegetable_dish/洋葱炒鸡蛋/洋葱炒鸡蛋.md",
+    "file": ""
+  },
+  {
+    "name": "西葫芦炒鸡蛋",
+    "category": "蔬菜类",
+    "path": "dishes/vegetable_dish/西葫芦炒鸡蛋/西葫芦炒鸡蛋.md",
+    "file": ""
+  },
+  {
+    "name": "金钱蛋",
+    "category": "蔬菜类",
+    "path": "dishes/vegetable_dish/金钱蛋.md",
+    "file": ""
+  },
+  {
+    "name": "雷椒皮蛋",
+    "category": "蔬菜类",
+    "path": "dishes/vegetable_dish/雷椒皮蛋.md",
+    "file": ""
+  },
+  {
+    "name": "蒲烧茄子",
+    "category": "蔬菜类",
+    "path": "dishes/vegetable_dish/蒲烧茄子.md",
+    "file": ""
+  },
+  {
+    "name": "水油焖蔬菜",
+    "category": "蔬菜类",
+    "path": "dishes/vegetable_dish/水油焖蔬菜.md",
+    "file": ""
+  },
+  {
+    "name": "脆皮豆腐",
+    "category": "蔬菜类",
+    "path": "dishes/vegetable_dish/脆皮豆腐.md",
+    "file": ""
+  },
+  {
+    "name": "茄子炖土豆",
+    "category": "蔬菜类",
+    "path": "dishes/vegetable_dish/茄子炖土豆.md",
+    "file": ""
+  },
+  {
+    "name": "金针菇日本豆腐煲",
+    "category": "蔬菜类",
+    "path": "dishes/vegetable_dish/金针菇日本豆腐煲.md",
+    "file": ""
+  },
+  {
+    "name": "蒜蓉空心菜",
+    "category": "蔬菜类",
+    "path": "dishes/vegetable_dish/蒜蓉空心菜/蒜蓉空心菜.md",
+    "file": ""
+  },
+  {
+    "name": "宫保鸡丁",
+    "category": "肉类",
+    "path": "dishes/meat_dish/宫保鸡丁/宫保鸡丁.md",
+    "file": "r0024.md"
+  },
+  {
+    "name": "红烧肉",
+    "category": "肉类",
+    "path": "dishes/meat_dish/红烧肉/简易红烧肉.md",
+    "file": "r0025.md"
+  },
+  {
+    "name": "水煮牛肉",
+    "category": "肉类",
+    "path": "dishes/meat_dish/水煮牛肉/水煮牛肉.md",
+    "file": ""
+  },
+  {
+    "name": "水煮肉片",
+    "category": "肉类",
+    "path": "dishes/meat_dish/水煮肉片.md",
+    "file": ""
+  },
+  {
+    "name": "小炒肉",
+    "category": "肉类",
+    "path": "dishes/meat_dish/小炒肉.md",
+    "file": ""
+  },
+  {
+    "name": "新疆大盘鸡",
+    "category": "肉类",
+    "path": "dishes/meat_dish/新疆大盘鸡/新疆大盘鸡.md",
+    "file": ""
+  },
+  {
+    "name": "梅菜扣肉",
+    "category": "肉类",
+    "path": "dishes/meat_dish/梅菜扣肉/梅菜扣肉.md",
+    "file": ""
+  },
+  {
+    "name": "糖醋排骨",
+    "category": "肉类",
+    "path": "dishes/meat_dish/糖醋排骨/糖醋排骨.md",
+    "file": "r0031.md"
+  },
+  {
+    "name": "可乐鸡翅",
+    "category": "肉类",
+    "path": "dishes/meat_dish/可乐鸡翅.md",
+    "file": "r0032.md"
+  },
+  {
+    "name": "回锅肉",
+    "category": "肉类",
+    "path": "dishes/meat_dish/回锅肉/回锅肉.md",
+    "file": "r0033.md"
+  },
+  {
+    "name": "鱼香肉丝",
+    "category": "肉类",
+    "path": "dishes/meat_dish/鱼香肉丝.md",
+    "file": "r0034.md"
+  },
+  {
+    "name": "麻婆豆腐",
+    "category": "肉类",
+    "path": "dishes/meat_dish/麻婆豆腐/麻婆豆腐.md",
+    "file": "r0035.md"
+  },
+  {
+    "name": "黄焖鸡",
+    "category": "肉类",
+    "path": "dishes/meat_dish/黄焖鸡.md",
+    "file": ""
+  },
+  {
+    "name": "啤酒鸭",
+    "category": "肉类",
+    "path": "dishes/meat_dish/啤酒鸭/啤酒鸭.md",
+    "file": ""
+  },
+  {
+    "name": "孜然羊肉",
+    "category": "肉类",
+    "path": "dishes/meat_dish/孜然牛肉.md",
+    "file": ""
+  },
+  {
+    "name": "椒盐排条",
+    "category": "肉类",
+    "path": "dishes/meat_dish/酱排骨/酱排骨.md",
+    "file": ""
+  },
+  {
+    "name": "小酥肉",
+    "category": "肉类",
+    "path": "dishes/meat_dish/小酥肉.md",
+    "file": ""
+  },
+  {
+    "name": "尖椒炒牛肉",
+    "category": "肉类",
+    "path": "dishes/meat_dish/小炒黄牛肉/小炒黄牛肉.md",
+    "file": ""
+  },
+  {
+    "name": "香辣鸡爪煲",
+    "category": "肉类",
+    "path": "dishes/meat_dish/香辣鸡爪煲/香辣鸡爪煲.md",
+    "file": ""
+  },
+  {
+    "name": "蚂蚁上树",
+    "category": "肉类",
+    "path": "dishes/meat_dish/蚂蚁上树.md",
+    "file": ""
+  },
+  {
+    "name": "口水鸡",
+    "category": "肉类",
+    "path": "dishes/meat_dish/口水鸡/口水鸡.md",
+    "file": ""
+  },
+  {
+    "name": "水煮鱼",
+    "category": "水产类",
+    "path": "dishes/aquatic/水煮鱼.md",
+    "file": "r0045.md"
+  },
+  {
+    "name": "清蒸鲈鱼",
+    "category": "水产类",
+    "path": "dishes/aquatic/清蒸鲈鱼/清蒸鲈鱼.md",
+    "file": "r0046.md"
+  },
+  {
+    "name": "白灼虾",
+    "category": "水产类",
+    "path": "dishes/aquatic/白灼虾/白灼虾.md",
+    "file": ""
+  },
+  {
+    "name": "红烧鱼",
+    "category": "水产类",
+    "path": "dishes/aquatic/红烧鱼.md",
+    "file": ""
+  },
+  {
+    "name": "糖醋鲤鱼",
+    "category": "水产类",
+    "path": "dishes/aquatic/糖醋鲤鱼/糖醋鲤鱼.md",
+    "file": ""
+  },
+  {
+    "name": "油焖大虾",
+    "category": "水产类",
+    "path": "dishes/aquatic/油焖大虾/油焖大虾.md",
+    "file": ""
+  },
+  {
+    "name": "蒜蓉虾",
+    "category": "水产类",
+    "path": "dishes/aquatic/蒜蓉虾/蒜蓉虾.md",
+    "file": ""
+  },
+  {
+    "name": "咖喱炒蟹",
+    "category": "水产类",
+    "path": "dishes/aquatic/咖喱炒蟹.md",
+    "file": ""
+  },
+  {
+    "name": "肉蟹煲",
+    "category": "水产类",
+    "path": "dishes/aquatic/肉蟹煲.md",
+    "file": ""
+  },
+  {
+    "name": "葱油桂鱼",
+    "category": "水产类",
+    "path": "dishes/aquatic/葱油桂鱼/葱油桂鱼.md",
+    "file": ""
+  },
+  {
+    "name": "番茄蛋花汤",
+    "category": "汤类",
+    "path": "dishes/soup/西红柿鸡蛋汤.md",
+    "file": ""
+  },
+  {
+    "name": "紫菜蛋花汤",
+    "category": "汤类",
+    "path": "dishes/soup/紫菜蛋花汤.md",
+    "file": ""
+  },
+  {
+    "name": "排骨玉米汤",
+    "category": "汤类",
+    "path": "dishes/soup/玉米排骨汤/玉米排骨汤.md",
+    "file": ""
+  },
+  {
+    "name": "冬瓜排骨汤",
+    "category": "汤类",
+    "path": "dishes/soup/排骨苦瓜汤/排骨苦瓜汤.md",
+    "file": ""
+  },
+  {
+    "name": "酸辣汤",
+    "category": "汤类",
+    "path": "dishes/soup/罗宋汤.md",
+    "file": ""
+  },
+  {
+    "name": "蛋炒饭",
+    "category": "主食",
+    "path": "dishes/staple/蛋炒饭.md",
+    "file": "r0060.md"
+  },
+  {
+    "name": "扬州炒饭",
+    "category": "主食",
+    "path": "dishes/staple/扬州炒饭/扬州炒饭.md",
+    "file": ""
+  },
+  {
+    "name": "葱油拌面",
+    "category": "主食",
+    "path": "dishes/staple/葱油拌面.md",
+    "file": ""
+  },
+  {
+    "name": "手抓饼",
+    "category": "早餐",
+    "path": "dishes/breakfast/手抓饼.md",
+    "file": ""
+  },
+  {
+    "name": "太阳蛋",
+    "category": "早餐",
+    "path": "dishes/breakfast/太阳蛋.md",
+    "file": ""
+  },
+  {
+    "name": "完美水煮蛋",
+    "category": "早餐",
+    "path": "dishes/breakfast/完美水煮蛋.md",
+    "file": ""
+  },
+  {
+    "name": "微波炉荷包蛋",
+    "category": "早餐",
+    "path": "dishes/breakfast/微波炉荷包蛋.md",
+    "file": ""
+  },
+  {
+    "name": "吐司果酱",
+    "category": "早餐",
+    "path": "dishes/breakfast/吐司果酱.md",
+    "file": ""
+  },
+  {
+    "name": "桂圆红枣粥",
+    "category": "早餐",
+    "path": "dishes/breakfast/桂圆红枣粥.md",
+    "file": ""
+  }
+]
