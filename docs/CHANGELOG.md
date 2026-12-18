@@ -2,7 +2,15 @@
 
 > 按开发轮次记录。提交哈希对应 `main` 分支的实际 Git 历史。
 
-## 第十七轮：项目最终验收收尾与交付素材（本轮）
+## 第十八轮：在线菜谱搜索支持中文关键词（本轮）
+
+- 目标提交 `feat: 在线菜谱搜索支持中文关键词自动转英文`。
+- 新增 `OnlineKeywordTranslator`（domain/online，纯函数）：常见中文食材/菜名按最长匹配转 TheMealDB 英文检索词（鸡肉→chicken、番茄炒蛋→egg 等 90 余词条）；英文查询行为不变。
+- 在线搜索页：命中词典时显示“已转为英文检索词”提示；未收录的中文词不发网络请求并给出可操作提示；新增“热门搜索”中文关键词 chips，设备无中文输入法也可点选搜索。
+- 本地食材/菜谱输入框本就无字符限制，中文输入由系统输入法负责（模拟器需安装或切换中文 IME）。
+- 单元测试 `OnlineKeywordTranslatorTest` 5 例全绿；`:refrigerator_main:compileDebugKotlin` + `testDebugUnitTest` BUILD SUCCESSFUL。
+
+## 第十七轮：项目最终验收收尾与交付素材
 
 - 目标提交 `docs: 项目最终收尾，整理交付文档与演示素材`。
 - 清理审计：全项目无调试日志/TODO/临时代码；仓库无 bak/tmp/备份残留。

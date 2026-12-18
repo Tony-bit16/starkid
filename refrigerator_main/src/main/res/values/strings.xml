@@ -196,7 +196,7 @@
 
     <!-- 在线搜索 -->
     <string name="online_search_empty_title">搜索在线菜谱</string>
-    <string name="online_search_empty_message">输入英文菜名开始搜索，例如 Arrabiata、Chicken。</string>
+    <string name="online_search_empty_message">输入中文食材词或英文菜名开始搜索，例如 鸡肉、牛肉、Chicken。</string>
     <string name="online_search_loading">正在搜索在线菜谱…</string>
     <string name="online_search_no_results_title">没有找到相关菜谱</string>
     <string name="online_search_no_results_message">换一个关键词试试，或回到本地菜谱手动新增。</string>
@@ -204,11 +204,28 @@
     <string name="online_search_network_dialog_title">网络请求失败</string>
     <string name="online_search_network_dialog_message">%1$s\n\n本地菜谱仍可正常使用。</string>
     <string name="online_search_query_label">菜名</string>
-    <string name="online_search_query_placeholder">例如 Arrabiata</string>
+    <string name="online_search_query_placeholder">例如 鸡肉 / Arrabiata</string>
     <string name="online_search_button_searching">搜索中</string>
     <string name="online_search_button_refreshing">刷新中</string>
     <string name="online_search_button_search">搜索</string>
-    <string name="online_search_data_note">数据来自 TheMealDB 公开接口，需要网络；本地菜谱不受影响。</string>
+    <string name="online_search_data_note">数据来自 TheMealDB 公开接口（英文菜谱库）；输入中文会自动转为英文关键词检索，本地菜谱不受影响。</string>
+    <string name="online_search_translated_note">中文关键词「%1$s」已转为英文检索词 %2$s</string>
+    <string name="online_search_chinese_unsupported">在线来源是英文菜谱库，暂时认不出「%1$s」，请点下方热门关键词或输入英文菜名</string>
+    <string name="online_search_hot_title">热门搜索</string>
+    <string-array name="online_search_hot_keywords">
+        <item>鸡肉</item>
+        <item>牛肉</item>
+        <item>猪肉</item>
+        <item>鱼</item>
+        <item>虾</item>
+        <item>鸡蛋</item>
+        <item>土豆</item>
+        <item>番茄</item>
+        <item>蛋糕</item>
+        <item>汤</item>
+        <item>咖喱</item>
+        <item>沙拉</item>
+    </string-array>
     <string name="online_search_result_count">找到 %1$d 道在线菜谱</string>
     <string name="online_search_chevron">›</string>
     <string name="online_search_query_required">请输入要搜索的菜名</string>

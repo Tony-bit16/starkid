@@ -10,6 +10,7 @@ import com.fridge.core.network.NetworkResult
 import com.fridge.main.R
 import com.fridge.main.data.remote.recipe.OnlineRecipe
 import com.fridge.main.data.repository.OnlineRecipeRepository
+import com.fridge.main.domain.online.OnlineKeywordTranslator
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -21,6 +22,8 @@ import kotlinx.coroutines.launch
 data class OnlineSearchUiState(
     val query: String = "",
     val queryError: String? = null,
+    /** 中文查询命中词典后实际发出的英文检索词；英文查询或未翻译时为 null。 */
+    val translatedKeyword: String? = null,
     val result: OnlineSearchResult = OnlineSearchResult.Idle,
     val isRefreshing: Boolean = false,
     val errorDialogMessage: String? = null,
@@ -63,6 +66,7 @@ class OnlineRecipeListViewModel(
             it.copy(
                 query = query,
                 queryError = null,
+                translatedKeyword = null,
                 // 关键词已变化，旧结果不再对应当前输入，回到 Idle 等待下一次搜索。
                 result = OnlineSearchResult.Idle,
                 isRefreshing = false,
@@ -105,19 +109,42 @@ class OnlineRecipeListViewModel(
             }
         }
 
+        // 在线菜谱库只认英文检索词：中文先查本地词典，命中则转英文发请求，
+        // 未命中直接给提示，不发无意义的网络请求。
+        val translated = OnlineKeywordTranslator.translate(query)
+        if (OnlineKeywordTranslator.hasChinese(query) && translated == null) {
+            searchJob?.cancel()
+            requestId++
+            _uiState.update {
+                it.copy(
+                    queryError = appContext.getString(
+                        R.string.online_search_chinese_unsupported,
+                        query,
+                    ),
+                    result = OnlineSearchResult.Idle,
+                    isRefreshing = false,
+                    translatedKeyword = null,
+                    errorDialogMessage = null,
+                )
+            }
+            return
+        }
+        val apiQuery = translated ?: query
+
         searchJob?.cancel()
         val currentRequest = ++requestId
         _uiState.update {
             it.copy(
                 result = if (fullLoading) OnlineSearchResult.Loading else it.result,
                 queryError = null,
+                translatedKeyword = translated,
                 isRefreshing = !fullLoading,
                 errorDialogMessage = null,
             )
         }
 
         searchJob = viewModelScope.launch {
-            when (val response = repository.searchRecipes(query)) {
+            when (val response = repository.searchRecipes(apiQuery)) {
                 is NetworkResult.Success -> {
                     // 用户可能在请求期间修改了关键词；旧请求结果直接丢弃。
                     if (requestId != currentRequest || _uiState.value.query.trim() != query) {

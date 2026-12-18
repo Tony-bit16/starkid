@@ -4,6 +4,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,6 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -44,6 +47,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.dimensionResource
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import com.fridge.core.R as CoreR
 import com.fridge.main.R
@@ -147,6 +151,7 @@ fun OnlineRecipeListScreen(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun OnlineSearchHeader(
     uiState: OnlineSearchUiState,
@@ -245,12 +250,60 @@ private fun OnlineSearchHeader(
                 )
             }
         }
+        // 中文关键词翻译提示：让用户知道实际发出去的英文检索词是什么。
+        uiState.translatedKeyword?.let { english ->
+            Text(
+                text = stringResource(
+                    R.string.online_search_translated_note,
+                    uiState.query.trim(),
+                    english,
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(top = dimensionResource(CoreR.dimen.fridge_space_4)),
+            )
+        }
         Text(
             text = stringResource(R.string.online_search_data_note),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = dimensionResource(CoreR.dimen.fridge_space_4)),
         )
+        // 热门关键词：设备没有中文输入法时也能点选搜索；中文词会走翻译链路。
+        val hotKeywords = stringArrayResource(R.array.online_search_hot_keywords)
+        if (hotKeywords.isNotEmpty()) {
+            Text(
+                text = stringResource(R.string.online_search_hot_title),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = dimensionResource(CoreR.dimen.fridge_space_8)),
+            )
+            FlowRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = dimensionResource(CoreR.dimen.fridge_space_4)),
+                horizontalArrangement = Arrangement.spacedBy(
+                    dimensionResource(CoreR.dimen.fridge_space_8),
+                ),
+                verticalArrangement = Arrangement.spacedBy(
+                    dimensionResource(CoreR.dimen.fridge_space_4),
+                ),
+            ) {
+                hotKeywords.forEach { keyword ->
+                    AssistChip(
+                        onClick = {
+                            focusRequester.freeFocus()
+                            focusManager.clearFocus(force = true)
+                            keyboardController?.hide()
+                            onQueryChange(keyword)
+                            onSearch()
+                        },
+                        enabled = !isBusy,
+                        label = { Text(keyword) },
+                    )
+                }
+            }
+        }
     }
 }
 
