@@ -27,7 +27,7 @@ Repository（接口/实现）     Domain（纯算法）
 DAO（Room）              Remote API（Retrofit/OkHttp）
    │  Flow / suspend         │  suspend + NetworkResult
    ▼                         ▼
-SQLite（fridge.db）      TheMealDB（HTTPS）
+SQLite（fridge.db）      HowToCook / jsDelivr（HTTPS）
 
 WorkManager ──► ExpiryCheckWorker ──► SettingsRepository.settings
                      │                 ├─ IngredientRepository.getAllIngredients() → DAO
@@ -86,8 +86,9 @@ com.fridge.main/
 │  │  └─ recipe/
 │  │     ├─ RecipeApi.kt
 │  │     ├─ RecipeApiClient.kt
-│  │     ├─ MealDto.kt
-│  │     ├─ MealMapper.kt
+│  │     ├─ ChineseRecipeIndex.kt
+│  │     ├─ ChineseRecipeMarkdownParser.kt
+│  │     ├─ MealMapper.kt              # OnlineRecipe → RecipeDraft 保存映射
 │  │     └─ OnlineRecipe.kt
 │  ├─ repository/
 │  │  ├─ IngredientRepository.kt      # 接口 + Draft 模型
@@ -311,9 +312,10 @@ interface OnlineRecipeRepository {
 
 1. 继承 `BaseRemoteDataSource`，所有请求经 `execute()` → `safeApiCall()` 统一超时/断网/HTTP/解析异常。
 2. 关键词 `trim()` 后为空直接返回 `Success(emptyList())`，不发请求。
-3. `searchRecipes` 调 `RecipeApi.searchMeals`；`getRecipe` 调 `lookupMeal`，结果为空映射为 `Success(null)`，由 ViewModel 转 `Empty`。
-4. `saveToLocal` 调 `MealMapper.toRecipeDraft()`，再委托 `RecipeRepository.saveRecipe()`；保存复用本地校验与事务，成功后本地列表由 Room Flow 自动刷新。
+3. `searchRecipes` 调 `ChineseRecipeIndex.search()` 在随包索引 `chinese_recipes_index.json`（约 68 道）上做中文菜名/分类过滤，返回列表元数据且不解析详情；`getRecipe` 先按 `file` 字段读内置 `chinese_recipes/rNNNN.md`（12 道热门菜离线兜底），无内置副本再调 `RecipeApi.getRecipeMarkdown(path)` → `ChineseRecipeMarkdownParser.parse()`；异常经 `execute()` 映射为 `Failure`，结果为空由 ViewModel 转 `Empty`。
+4. `saveToLocal` 调 `OnlineRecipe.toRecipeDraft()`（`MealMapper.kt`），再委托 `RecipeRepository.saveRecipe()`；保存复用本地校验与事务，成功后本地列表由 Room Flow 自动刷新。
 5. `CancellationException` 必须重新抛出，避免协程取消被 `Result.failure` 吞掉。
+6. 列表页只使用索引元数据，不解析详情；旧英文 DTO 与中文关键词翻译器已删除，Retrofit 只用 ScalarsConverter 返回 Markdown 字符串，Gson 仅解析本地 JSON 索引。
 
 ### 5.4 保质期提醒链路（非 ViewModel）
 
@@ -655,7 +657,7 @@ class OnlineRecipeDetailViewModel(
 }
 ```
 
-- `init` 调 `lookup`；返回 null → `UiState.Empty`，失败 → `Error` + 弹窗。
+- `init` 调 `getRecipe` 加载详情；返回 null → `UiState.Empty`，失败 → `Error` + 弹窗。
 - `saveToLocal()` 防重复；成功 `saved = true`，由 `RecipeListViewModel` 的 Room Flow 自动刷新本地列表。
 - 保存失败把 `Throwable` 映射为中文 `message`，并弹窗提示；页面保留在线内容。
 
@@ -775,7 +777,7 @@ val state by viewModel.uiState.collectAsStateWithLifecycle()
 | `SQLiteException` | “数据库操作失败，请稍后重试” |
 | 网络超时/DNS/连接失败 | “请求超时，请检查网络后重试” / “无法连接菜谱服务，请检查网络或稍后重试” |
 | HTTP 4xx/5xx | “菜谱服务暂时不可用（HTTP xxx），请稍后重试” |
-| JSON 解析失败 | “菜谱数据解析失败，请稍后重试” |
+| 响应解析失败 | “菜谱数据解析失败，请稍后重试” |
 | 导航 `IllegalArgumentException`/`IllegalStateException` | “页面打开失败，请返回后重试” / “页面暂时无法打开，请稍后重试” |
 | 其它 `Throwable` | 页面兜底文案（如“食材加载失败，请重试”） |
 
@@ -806,6 +808,7 @@ class FridgeApplication : Application() {
         DefaultOnlineRecipeRepository(
             api = RecipeApiClient.api,
             recipeRepository = recipeRepository,
+            context = this,
         )
     }
 
@@ -837,7 +840,7 @@ ViewModel 由 `FridgeNavHost` 用 `viewModel(factory = ...)` 创建，Repository
 | Domain | `RecipeMatcherTest`：三级分类、稳定排序、已有/缺少名称、空库存、空菜谱；`ExpiryCalculatorTest`：到期日、0..3 天、已过期 |
 | Work | `ExpiryReminderSchedulerTest`：09:00 前/后/准点初始延迟；Worker 后续用 `WorkManagerTestInitHelper` 覆盖权限降级与通知合并 |
 | ViewModel | `kotlinx-coroutines-test` + Turbine：四态顺序、防抖、事件只发一次 |
-| Network | MockWebServer：搜索/详情 JSON、404/500、超时、断网、空 meals；断言 `NetworkResult` |
+| Network | 当前 JVM 单测未覆盖网络层：搜索为本地索引过滤，详情 Markdown 拉取/404/超时/断网由代码审查与断网演示验证；`NetworkResult` 统一异常映射 |
 | Compose | Loading/Empty/Error/Success 快照；点击卡片路由；表单校验 |
 | Migration | `MigrationTestHelper`：v1 数据 → v2，检查品类回填、外键、索引 |
 | Dashboard | Provider 权限/未安装/查询失败、Cursor 列名与映射；`DashboardCsvFormatterTest` 覆盖 BOM/CRLF/转义/状态/数量；旧系统存储权限分支需 API 28 仪器测试 |
@@ -850,11 +853,11 @@ ViewModel 由 `FridgeNavHost` 用 `viewModel(factory = ...)` 创建，Repository
 - Repository 接口与 Draft 模型。
 - `DefaultIngredientRepository`：事务、校验、品类复用、异常包装。
 - `DefaultRecipeRepository`：事务、菜谱/食材关联维护、校验、异常包装。
-- `DefaultOnlineRecipeRepository` + `NetworkResult`：TheMealDB 搜索/详情、异常文案、保存到本地。
+- `DefaultOnlineRecipeRepository` + `NetworkResult`：HowToCook 中文菜谱库本地索引搜索/内置与 CDN 详情、异常文案、保存到本地；Retrofit 仅拉取 Markdown，Gson 仅解析本地索引。
 - `domain/matching/RecipeMatcher`：完全可制作/缺 1 种/缺多种分级、稳定排序、已有/缺少名称。
 - `RecipeMatcherTest`：6 个纯 JVM 用例通过（含空菜谱排序与名称兜底）。
 - 食材 3 个 ViewModel、本地菜谱 3 个 ViewModel、在线菜谱 2 个 ViewModel、设置 1 个 ViewModel。
-- 食材/菜谱列表、详情、新增/编辑页面接入 Room 与四态 UI；在线搜索/详情接入网络与三 Tab 导航；设置/关于页接入 DataStore。
+- 食材/菜谱列表、详情、新增/编辑页面接入 Room 与四态 UI；在线搜索/详情接入本地索引、内置 Markdown 与网络拉取，三 Tab 导航；设置/关于页接入 DataStore。
 - 菜谱列表“全部/推荐”筛选、等级徽标、已备齐数量、缺少食材；详情食材已有/缺少高亮。
 - 菜谱新增/编辑共用 `RecipeForm`，支持动态食材清单与多行做法；在线菜谱保存复用同一事务。
 - `ExpiryCalculator` + `ExpiryCheckWorker` + `ExpiryReminderScheduler`：默认 09:00、用户可配置提前天数/时间、合并通知、点击跳食材库；设置变更 REPLACE、关闭通知取消。
@@ -872,6 +875,6 @@ ViewModel 由 `FridgeNavHost` 用 `viewModel(factory = ...)` 创建，Repository
 
 未完成（下一轮）：
 
-- 本地菜谱关键词搜索（当前搜索只针对在线 API）。
+- 本地菜谱关键词搜索（当前在线搜索已改为本地索引过滤，本地菜谱列表仍只支持全部/推荐筛选）。
 - 匹配的数量/单位换算、临期优先、别名归一。
 - 按日期范围导出、趋势区间切换、云端上传。

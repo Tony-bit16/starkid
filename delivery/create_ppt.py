@@ -135,11 +135,11 @@ text(s, 0.9, 2.6, 7.6, 2.2, [
     ("一句话定位：管食材、推菜谱、提醒过期、看数据。", 14, False, ORANGE),
 ])
 text(s, 0.9, 4.75, 7.0, 1.4, [
-    ("答辩人：____________　学号：____________", 14, False, DARK),
-    ("指导教师：____________　日期：2026 年 12 月", 14, False, DARK),
+    ("答辩人：谢坤　学号：202405100130", 14, False, DARK),
+    ("指导教师：邱景　班级：物联网241　日期：2026 年 12 月", 14, False, DARK),
 ])
-pic(s, "release_main_home.png", 8.9, 2.35, 4.6)
-pic(s, "release_dash_home.png", 11.0, 2.35, 4.6)
+pic(s, "shot_list.png", 8.9, 2.35, 4.6)
+pic(s, "dashboard_cn.png", 11.0, 2.35, 4.6)
 
 # ============ P2 项目概述 ============
 s = add_slide()
@@ -160,7 +160,7 @@ box(s, 0.7, 4.0, 11.95, 1.1, fill=PANEL)
 text(s, 1.0, 4.18, 11.4, 0.8, [
     [("目标：", 15, True, GREEN), ("一套双 App 闭环 —— 主 App 管「买 · 存 · 做 · 提醒」，伴生看板管「统计 · 可视化 · 导出」。", 15, False, DARK)],
 ])
-nums = [("2+1", "APK + 共享 core 模块"), ("8+3", "主 App / 看板界面数"), ("17 轮", "迭代 · 19 次 Git 提交"), ("全绿", "单元测试 · 零硬编码资源")]
+nums = [("2+1", "APK + 共享 core 模块"), ("8+3", "主 App / 看板界面数"), ("23 次", "Git 提交 · 全程留痕"), ("32 项", "JVM 单元测试全部通过")]
 x = 0.7
 for n, d in nums:
     box(s, x, 5.45, 2.87, 1.35, fill=WHITE, line=RGBColor(0xDD, 0xDD, 0xDD))
@@ -175,7 +175,7 @@ bullets(s, 0.7, 1.6, 5.9, 5.2, [
     ("语言 / UI：", "Kotlin + Jetpack Compose"),
     ("架构：", "MVVM — ViewModel + StateFlow + 协程"),
     ("持久化：", "Room（4 表）+ DataStore（设置）"),
-    ("网络：", "Retrofit + OkHttp + Gson（TheMealDB 真实 API）"),
+    ("网络：", "Retrofit + OkHttp + Gson（jsDelivr Markdown / 本地 JSON 索引）"),
     ("后台任务：", "WorkManager 每日定时巡检提醒"),
     ("图表：", "MPAndroidChart（AndroidView 封装）"),
     ("环境：", "minSdk 24 · compileSdk 36 · JVM 17 · AGP 8.13"),
@@ -206,7 +206,7 @@ bullets(s, 0.7, 1.7, 7.9, 5.0, [
     ("三态：", "所有数据页具备 加载 / 空 / 错误 三态，错误可恢复"),
     ("持久化：", "Room 四表建模，品类字典 normalized_name 唯一索引作为匹配键"),
 ], size=15, gap=12)
-pic(s, "status_three.png", 8.85, 1.7, 4.6)
+pic(s, "shot_list.png", 8.85, 1.7, 4.6)
 pic(s, "validation.png", 11.05, 1.7, 4.6)
 
 # ============ P5 功能二 智能匹配 ============
@@ -219,22 +219,22 @@ bullets(s, 0.7, 1.75, 7.9, 5.0, [
     ("归一：", "名称规范化（trim / 小写 / 全半角 / 空白折叠）解决异名问题"),
     ("质量：", "RecipeMatcher 与 UI、数据库完全解耦，边界用例单测全绿"),
 ], size=15, gap=12)
-pic(s, "match_final_list.png", 8.85, 1.7, 4.6)
-pic(s, "match_detail.png", 11.05, 1.7, 4.6)
+pic(s, "recommend_cn.png", 8.85, 1.7, 4.6)
+pic(s, "recipe_detail_cn.png", 11.05, 1.7, 4.6)
 
 # ============ P6 功能三 在线菜谱与提醒 ============
 s = add_slide()
 header(s, "核心功能三：在线菜谱 与 保质期提醒", page="6 / 11")
 bullets(s, 0.7, 1.7, 6.5, 5.2, [
-    ("在线菜谱：", "TheMealDB 搜索 / 详情 / 一键保存到本地（离线可看）"),
+    ("在线菜谱：", "HowToCook 中文菜谱库：本地 68 道索引搜索 / jsDelivr 详情 / 12 道内置离线兜底"),
     ("网络层：", "统一 NetworkResult 错误映射；断网降级弹窗 + 重试"),
     ("提醒：", "WorkManager 每日定时巡检（默认 09:00，可配置）"),
     ("通知：", "临期食材合并为一条通知，点击直达食材库"),
     ("设置：", "提醒天数 1~7、巡检时间、通知开关，DataStore 持久化，改后即重排任务"),
     ("权限：", "说明 → 请求 → 拒绝降级 → 永久拒绝引导系统设置，全程不崩溃"),
 ], size=14, gap=10)
-pic(s, "final_online_result.png", 7.45, 1.7, 4.04)
-pic(s, "notification.png", 9.39, 1.7, 4.04)
+pic(s, "fix_card3.png", 7.45, 1.7, 4.04)
+pic(s, "notification_cn.png", 9.39, 1.7, 4.04)
 pic(s, "settings_screen.png", 11.33, 1.7, 4.04)
 
 # ============ P7 算法说明 ============
@@ -294,14 +294,14 @@ bullets(s, 0.7, 1.7, 6.6, 5.2, [
     ("存储：", "MediaStore 两阶段写入 Downloads/Fridge（Android 10+ 免存储权限）"),
     ("打开：", "FileProvider 最小授权查看器；无查看器降级提示"),
 ], size=13.5, gap=9)
-pic(s, "release_dash_home.png", 7.45, 1.7, 4.04)
-pic(s, "trend_chart.png", 9.39, 1.7, 4.04)
-pic(s, "export_success2.png", 11.33, 1.7, 4.04)
+pic(s, "dashboard_cn.png", 7.45, 1.7, 4.04)
+pic(s, "dashboard_trend_cn.png", 9.39, 1.7, 4.04)
+pic(s, "dash_export_cn.png", 11.33, 1.7, 4.04)
 
 # ============ P10 成果与质量证据 ============
 s = add_slide()
 header(s, "成果展示与质量证据", page="10 / 11")
-shots = ["release_main_home.png", "match_final_list.png", "release_dash_home.png", "export_success2.png"]
+shots = ["shot_list.png", "recommend_cn.png", "dashboard_cn.png", "dash_export_cn.png"]
 x = 0.7
 for name in shots:
     pic(s, name, x, 1.7, 4.6)
@@ -310,8 +310,8 @@ bullets(s, 9.45, 1.8, 3.5, 5.0, [
     "Release 双包模拟器安装运行，crash buffer 为空",
     "三态 UI 与权限降级矩阵逐项截图验证",
     "单元测试（匹配 / 日期边界）全绿",
-    "字符串 / 颜色 / 尺寸零硬编码，KDoc 100% 覆盖",
-    "README + docs 与代码逐轮同步（17 轮）",
+    "字符串 / 颜色 / 尺寸零硬编码，关键类 KDoc 注释完整",
+    "README + docs 与代码逐轮同步（23 次 Git 提交）",
 ], size=12.5, gap=9)
 
 # ============ P11 总结与展望 ============
@@ -324,13 +324,13 @@ bullets(s, 1.0, 2.4, 5.35, 3.4, [
     "工程化收获：多模块分层（core 单一来源）",
     "降级式设计：每个失败路径都有用户可见出口",
     "协程生命周期纪律：无泄漏、无主线程阻塞",
-    "文档与代码同步：17 轮迭代全程留痕",
+    "文档与代码同步：23 次 Git 提交全程留痕",
 ], size=13, gap=8, mark_color=GREEN)
 box(s, 6.9, 1.65, 5.9, 4.3, fill=PANEL2)
 text(s, 7.2, 1.85, 5.3, 0.5, [("不足与展望", 17, True, ORANGE)])
 bullets(s, 7.2, 2.4, 5.35, 3.4, [
     "匹配为名称级非语义级 → 同义词典 / 语义模型",
-    "在线源单一（TheMealDB 英文语料）→ 多源聚合",
+    "在线菜谱为纯文字 Markdown → 图片渲染 / 多源扩展",
     "趋势窗口固定 7 天 → 可配置区间",
     "可引入：Hilt 注入、Coil 图片、桌面 Widget、云同步",
 ], size=13, gap=8)
@@ -380,7 +380,7 @@ s = add_slide()
 header(s, "备用 B2：异常与降级总表", page="备用")
 rows = [
     ("场景", "触发条件", "降级行为"),
-    ("断网", "TheMealDB 请求失败", "错误态 + 重试按钮 + 降级弹窗"),
+    ("断网/接口受限", "HowToCook 详情请求失败", "提示弹窗 + 重试；12 道内置菜离线兜底"),
     ("通知权限拒绝", "用户拒绝授权", "提醒页横幅说明，其余功能正常"),
     ("通知永久拒绝", "拒绝且不再询问", "引导跳转系统设置"),
     ("未装主 App", "Provider 查询失败", "看板专属错误页 + 安装指引"),

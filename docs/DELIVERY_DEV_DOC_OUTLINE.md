@@ -17,7 +17,7 @@
 
 1.3 功能性需求（对应任务书逐条）
 - 食材管理：名称/分类/入库时间/保质期天数/数量/单位六字段 CRUD。
-- 菜谱管理：菜名/所需食材清单/做法步骤；本地 + 在线（TheMealDB）双来源。
+- 菜谱管理：菜名/所需食材清单/做法步骤；本地 + 在线（HowToCook 中文菜谱库）双来源。
 - 智能匹配：按现有食材输出"完全能做/部分能做"及缺失清单。
 - 保质期提醒：到期前 N 天（默认 3，可调 1~7）推送合并通知。
 - 伴生看板：跨 App 只读数据、分类统计可视化、7 天过期趋势、CSV 导出。
@@ -63,7 +63,7 @@
 
 5.1 保质期计算：core `ExpiryDates` 统一"本地日历日"口径（到期日=入库日+保质期天数，按日比较而非 24h 乘算），minSdk 24 靠 desugaring 支持 java.time。
 5.2 匹配算法：`RecipeMatcher` 纯函数（名称规范化→集合覆盖→分级），单元测试覆盖边界；规范化兜底解决"西红柿/番茄"类异名。
-5.3 在线菜谱：Retrofit 接口 + OkHttp 超时/拦截器 + Gson 模型；`BaseRemoteDataSource` 统一 IO 异常→NetworkResult.Failure 映射；断网降级弹窗。
+5.3 在线菜谱：数据来自 Anduin2017/HowToCook 开源中文菜谱库；搜索读随包内置的约 68 道 `chinese_recipes_index.json` 索引做中文菜名/分类过滤，不依赖网络；详情优先读 12 道热门菜的内置 Markdown，否则经 jsDelivr（`https://gcore.jsdelivr.net/gh/Anduin2017/HowToCook@master/`）由 OkHttp/Retrofit 拉取（中文路径 URLEncoder 编码，connect 20s/read 30s/write 30s/call 45s，ScalarsConverter 返回 String）；`ChineseRecipeMarkdownParser` 解析 `## 操作`、`### 子标题`、`## 计算` 并回填食材用量；`BaseRemoteDataSource` 统一 IO 异常→NetworkResult.Failure 映射；断网降级弹窗。
 5.4 提醒链路：WorkManager PeriodicWorkRequest（每日可配置时刻）→ 查询临期食材 → 合并通知（NotificationCompat，渠道"保质期提醒"）→ 点击 PendingIntent 跳食材库；通知权限（POST_NOTIFICATIONS）申请/拒绝/永久拒绝三态引导。
 5.5 跨 App 通道：ContentProvider query 投影常量 + signature 权限 + `<queries>` 包可见性；Room 失效时 `notifyChange`，看板 ContentObserver（callbackFlow 封装，awaitClose 注销）+ 60s 进程缓存 + 手动刷新。
 5.6 可视化：MPAndroidChart 环形饼图（中心总计文案）与折线图（数据点标注）；样式经 core `ChartStyles` 统一。
@@ -96,7 +96,7 @@
 ## 第八部分 项目总结
 
 8.1 成果盘点：两 App + 共享 core、16+1 轮迭代、功能清单全覆盖（见 DELIVERY_FEATURES_ISSUES_HIGHLIGHTS.md）。
-8.2 不足与展望：匹配为名称级而非语义级；在线源单一（TheMealDB）；趋势窗口固定 7 天；未做云同步与多设备；可引入 Hilt 简化注入、Coil 加载菜谱图片、Glance Widget 桌面小组件。
+8.2 不足与展望：匹配为名称级而非语义级、跨词义同义词不识别；在线源单一（仅接入 HowToCook 中文菜谱库）；菜谱 Markdown 图片语法暂未渲染为图片、在线菜谱不加载菜品图片；趋势窗口固定 7 天；未做云同步与多设备；可引入 Hilt 简化注入、Coil 加载菜谱图片、Glance Widget 桌面小组件。
 8.3 个人收获：MVVM 分层纪律、协程生命周期、跨进程数据共享、降级式设计思维、工程化（多模块/资源规范/文档同步）。
 
 ---

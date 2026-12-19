@@ -41,6 +41,9 @@ Fridge/
 │  ├─ schemas/                        # Room 导出 schema（v1、v2 均提交）
 │  └─ src/main/
 │     ├─ AndroidManifest.xml          # 声明 INTERNET、POST_NOTIFICATIONS、MainActivity
+│     ├─ assets/
+│     │  ├─ chinese_recipes_index.json # 内置约 68 道中文菜谱索引（名称/分类/path/file）
+│     │  └─ chinese_recipes/          # 12 道热门菜内置 Markdown（r0001.md 等 ASCII 编号）
 │     ├─ java/com/fridge/main/
 │     │  ├─ FridgeApplication.kt      # 懒加载数据库/Repository；创建通知渠道、调度每日检查
 │     │  ├─ MainActivity.kt           # 唯一 Activity；解析通知 extra，发出跳食材库信号
@@ -66,12 +69,12 @@ Fridge/
 │     │  │  │     ├─ RecipeIngredientWithType.kt
 │     │  │  │     └─ RecipeWithIngredients.kt
 │     │  │  ├─ remote/
-│     │  │  │  ├─ NetworkResult.kt    # 统一网络结果、BaseRemoteDataSource、异常文案
 │     │  │  │  └─ recipe/
-│     │  │  │     ├─ RecipeApi.kt     # TheMealDB search/lookup 接口
-│     │  │  │     ├─ RecipeApiClient.kt # Retrofit/OkHttp/Gson 单例
-│     │  │  │     ├─ MealDto.kt       # strIngredient1..20 / strMeasure1..20
-│     │  │  │     ├─ MealMapper.kt    # DTO → OnlineRecipe → RecipeDraft
+│     │  │  │     ├─ RecipeApi.kt     # HowToCook Markdown 拉取接口
+│     │  │  │     ├─ RecipeApiClient.kt # Retrofit/OkHttp/ScalarsConverter 单例（jsDelivr）
+│     │  │  │     ├─ ChineseRecipeIndex.kt # 本地索引解析与中文菜名/分类过滤
+│     │  │  │     ├─ ChineseRecipeMarkdownParser.kt # HowToCook Markdown 解析（操作/子标题/计算）
+│     │  │  │     ├─ MealMapper.kt    # OnlineRecipe → RecipeDraft 保存映射
 │     │  │  │     └─ OnlineRecipe.kt  # 在线菜谱领域模型
 │     │  │  ├─ repository/
 │     │  │  │  ├─ IngredientRepository.kt # 契约 + IngredientDraft
@@ -79,7 +82,7 @@ Fridge/
 │     │  │  │  ├─ RecipeRepository.kt     # 契约 + RecipeDraft/匹配模型
 │     │  │  │  ├─ DefaultRecipeRepository.kt # 菜谱事务、关联维护、校验、异常包装
 │     │  │  │  ├─ OnlineRecipeRepository.kt # 在线搜索/详情/保存契约
-│     │  │  │  └─ DefaultOnlineRecipeRepository.kt # 网络调用 + 保存到本地
+│     │  │  │  └─ DefaultOnlineRecipeRepository.kt # 本地索引/内置 Markdown/CDN 拉取 + 保存到本地
 │     │  │  └─ settings/
 │     │  │     ├─ AppSettings.kt        # 提醒天数/时间/通知开关值对象
 │     │  │     └─ SettingsRepository.kt # Preferences DataStore 契约与实现
@@ -215,7 +218,7 @@ Fridge/
   - `recipes/new`：新增菜谱。
   - `recipes/detail/{recipeId}`：本地菜谱详情。
   - `recipes/online`：在线搜索（一级）。
-  - `recipes/online/{mealId}`：在线菜谱详情。
+  - `recipes/online/{mealId}`：在线菜谱详情（`mealId` 为 HowToCook 仓库 path，含 `/` 时导航参数经 URLEncoder/URLDecoder 处理）。
   - `settings`：设置（提前天数/时间/通知开关/权限/关于）。
   - `about`：关于页。
 - `FridgeApp.kt`：只负责 Scaffold、根 Snackbar、底部 3 个一级 Tab 与导航外壳，不查询数据库；食材页顶栏提供“设置”；详情/新增显示返回；所有导航走 safe 扩展函数。
@@ -234,7 +237,7 @@ Fridge/
 - `provider/IngredientProviderContract.kt`：跨 App 的唯一契约；authority、读写权限、URI、列名集中定义，看板保留同值副本。
 - `provider/IngredientContentProvider.kt`：只读 Provider；校验调用 UID/读权限，`Dispatchers.IO` 查询 Room，`MatrixCursor` 输出；写操作全部拒绝。
 - `data/local/`：不依赖 UI；Dao 返回 `Flow` 或 `suspend`，禁止在主线程调用。
-- `data/remote/`：不依赖 UI；只由 `DefaultOnlineRecipeRepository` 调用；`NetworkResult` 统一异常，Retrofit 接口与 DTO 不做业务判断。
+- `data/remote/`：不依赖 UI；只由 `DefaultOnlineRecipeRepository` 调用；`NetworkResult` 统一异常，Retrofit 接口与 `ChineseRecipeMarkdownParser` 不做业务判断；`ChineseRecipeIndex` 从 assets 解析本地索引，Gson 仅用于本地 JSON，Retrofit 仅用 ScalarsConverter 拉取 Markdown。
 - `data/local/entity/IngredientType.kt`：食材品类主数据，`normalized_name` 唯一；菜谱与库存共同引用。
 - `data/local/entity/Ingredient.kt`：库存批次；`type_id` 外键到品类，`name/category` 为展示快照。
 - `data/local/entity/RecipeIngredient.kt`：复合主键 `(recipe_id, type_id)`，双外键；表达菜谱-品类多对多。

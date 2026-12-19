@@ -12,7 +12,7 @@
 - 食材模块 `IngredientRepository` 契约与 `DefaultIngredientRepository` 实现。
 - 菜谱模块 `RecipeRepository` 契约与 `DefaultRecipeRepository` 实现。
 - 在线菜谱 `OnlineRecipeRepository` 契约与 `DefaultOnlineRecipeRepository` 实现。
-- Retrofit/OkHttp/Gson 网络层、统一 `NetworkResult`/`BaseRemoteDataSource`/异常文案。
+- Retrofit/OkHttp + ScalarsConverter 拉取 HowToCook Markdown（Gson 仅解析本地 JSON 索引）、统一 `NetworkResult`/`BaseRemoteDataSource`/异常文案。
 - 食材 3 个 ViewModel、本地菜谱 3 个 ViewModel、在线搜索/详情 2 个 ViewModel。
 - 食材列表/新增/详情、菜谱列表/新增/详情、在线搜索/详情共 8 个主 App 页面。
 - 在线详情“保存到本地”复用本地菜谱事务，保存成功后本地列表自动刷新。
@@ -55,7 +55,7 @@
 
 - 按库存数量是否足够、临期食材优先级进行匹配；当前只判断品类是否有库存。
 - 按日期范围导出、趋势区间切换；当前 CSV 导出全量库存、趋势固定未来 7 天。
-- 在线菜谱图片、收藏、分页与中文 API 适配。
+- 在线菜谱图片加载与 Markdown 图片语法渲染、收藏、分页与索引扩充。
 
 ## 2. 业务实体
 
@@ -157,8 +157,8 @@ Recipe 1 ─── N RecipeIngredient N ─── 1 IngredientType
 | F-04 | 菜谱列表 | P0 | 已实现 | 从 Room 读取；展示菜名、食材摘要、步数；四态与重试；列表 → 详情 |
 | F-05 | 菜谱详情 | P0 | 已实现 | 展示所需食材、分步做法；编辑保存；删除二次确认 |
 | F-16 | 新增菜谱 | P0 | 已实现 | 菜名、动态食材清单、多行做法；校验通过后写入 Room 并返回列表 |
-| F-17 | 在线菜谱搜索 | P0 | 已实现 | TheMealDB 关键词搜索；搜索框 + 结果列表；加载/空/错误/成功；网络失败弹窗 |
-| F-18 | 在线菜谱详情与保存 | P0 | 已实现 | lookup 详情；食材/步骤完整展示；“保存到本地”写入 Room，本地列表自动刷新 |
+| F-17 | 在线菜谱搜索 | P0 | 已实现 | HowToCook 中文菜谱库：内置约 68 道本地索引中文菜名/分类过滤，中文输入即时出结果、不依赖网络；搜索框 + 结果列表；加载/空/错误/成功；网络失败弹窗 |
+| F-18 | 在线菜谱详情与保存 | P0 | 已实现 | 优先读取 12 道热门菜内置 Markdown，其余经 jsDelivr 拉取 HowToCook 详情；食材/步骤完整展示；来源标注“HowToCook 开源中文菜谱”；“保存到本地”写入 Room，本地列表自动刷新 |
 | F-06 | 食材匹配推荐 | P0 | 已实现 | 纯算法按品类库存分级并排序；推荐筛选、等级/缺少食材展示、详情已有/缺少高亮；库存变化自动重算 |
 | F-07 | 到期提醒 | P1 | 已实现 | 默认每日 09:00（可在设置调整）；按提前 1–7 天判定临期；多条合并通知；点击跳食材库；拒绝权限主流程可用 |
 | F-08 | 看板统计、饼图与趋势 | P1 | 已实现 | 总条目/临期/已过期指标卡；分类库存占比饼图；未来 7 天过期趋势折线图（标注每日数值）；手动刷新与 60 秒缓存 |
@@ -209,7 +209,7 @@ recipes (一级)
 - 一级页面显示底部导航（食材库 / 菜谱库 / 在线搜索）。
 - 详情、新增页显示顶部返回按钮。
 - 详情路由使用 `.../detail/{id}`，避免与 `ingredients/new` 的通配匹配冲突。
-- 在线详情使用字符串 `mealId`，与本地 Long 型 `recipeId` 分开。
+- 在线详情使用字符串 `mealId`（HowToCook 仓库 path），与本地 Long 型 `recipeId` 分开；含 `/` 的 path 经 URLEncoder/URLDecoder 处理。
 - 切换 tab 使用 `saveState` / `restoreState`，保留滚动位置。
 
 ### 4.2 伴生看板（dashboard_module）
@@ -333,16 +333,16 @@ recipes (一级)
 - [x] `force-stop` 后重新启动，菜谱数据仍在（模拟器验证）。
 - [x] `:refrigerator_main:assembleDebug`、`:dashboard_module:assembleDebug` 构建通过。
 
-### 第六轮：在线菜谱搜索与保存
+### 第六轮：在线菜谱搜索与保存（第十九轮已切换为 HowToCook 中文菜谱库）
 
 - [x] 引入 Retrofit `2.11.0`、OkHttp `4.12.0`、Gson `2.11.0`，声明 `INTERNET` 权限。
 - [x] 统一 `NetworkResult`、`BaseRemoteDataSource` 与全局异常中文映射，请求切到 `Dispatchers.IO`。
-- [x] 接入 TheMealDB `search.php` / `lookup.php`，搜索 `Arrabiata` 返回 `Spicy Arrabiata Penne`。
+- [x] 接入 Anduin2017/HowToCook 中文菜谱库：内置约 68 道本地索引、jsDelivr Markdown 详情，12 道热门菜内置离线兜底；搜索 `红烧肉` 返回中文菜谱结果。
 - [x] 新增底部“在线搜索”入口、搜索框、结果列表与在线详情页。
 - [x] 搜索与详情具备加载/空/错误/成功四态；错误页可重试。
 - [x] 打开飞行模式后搜索：弹出“网络请求失败”，说明本地菜谱仍可用；关闭弹窗后可重试。
-- [x] 在线详情展示 8 种食材与 3 个步骤，支持“保存到本地”。
-- [x] 保存后本地菜谱列表出现 `Spicy Arrabiata Penne`，Room Flow 自动刷新。
+- [x] 在线详情展示食材与做法步骤，支持“保存到本地”。
+- [x] 保存后本地菜谱列表出现对应中文菜谱，Room Flow 自动刷新。
 - [x] 无网时切换到本地菜谱库，已保存菜谱仍可打开。
 - [x] 保留菜谱库右上角“新增”和原有本地增删改查。
 - [x] `:refrigerator_main:assembleDebug`、`:dashboard_module:assembleDebug` 构建通过。
@@ -445,6 +445,6 @@ recipes (一级)
 - 不实现库存数量是否足够、临期食材优先级的匹配增强；本轮只判断品类是否有库存。
 - 不实现通知分组折叠、免打扰时段、多个提醒时间；本轮支持单次每日提醒时间与 1–7 天提前量。
 - 不实现按日期范围导出、趋势区间切换、云端上传；本轮 CSV 导出全量库存，趋势固定未来 7 天。
-- 不实现在线菜谱图片加载、收藏、分页、账号体系与中文 API 适配。
+- 不实现在线菜谱图片加载与 Markdown 图片语法渲染、收藏、分页、账号体系与索引扩充。
 - 不实现食材图片、本地菜谱搜索、分类筛选、数量快捷调整。
 - 不引入 Flutter、uni-app 等跨平台方案。

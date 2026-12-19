@@ -2,7 +2,16 @@
 
 > 按开发轮次记录。提交哈希对应 `main` 分支的实际 Git 历史。
 
-## 第十八轮：在线菜谱搜索支持中文关键词（本轮）
+## 第十九轮：在线搜索切换为 HowToCook 中文菜谱库（本轮）
+
+- 在线搜索切换为 HowToCook 中文菜谱库（本地 68 道索引 + jsDelivr Markdown 详情，12 道热门内置离线兜底），移除 TheMealDB 接入与中文关键词翻译器。
+- 搜索只读随包内置的 `assets/chinese_recipes_index.json`（约 68 道，含名称/分类/仓库 path/内置文件名），本地做中文菜名/分类过滤，中文输入即时出结果、不依赖网络；旧 `OnlineKeywordTranslator`（90+ 中英词条）与 `MealDto` 已删除，Retrofit 不再使用 Gson converter（Gson 仅用于解析本地 JSON 索引）。
+- 详情优先读取 `chinese_recipes/r0001.md` 这类 ASCII 编号内置文件（12 道热门菜：红烧肉、宫保鸡丁、西红柿炒鸡蛋、水煮鱼、麻婆豆腐、糖醋排骨、酸辣土豆丝、蛋炒饭、可乐鸡翅、回锅肉、鱼香肉丝、清蒸鲈鱼），无内置副本再经 jsDelivr 拉取 HowToCook Markdown；`ChineseRecipeMarkdownParser` 解析 `## 操作`、`### 子标题`、`## 计算` 并回填食材用量。
+- 在线详情页标题为“在线菜谱详情”，来源标注“HowToCook 开源中文菜谱”；搜索结果卡片副标题为“点击查看详情 ›”；列表页只使用索引元数据，不解析详情。
+- 导航参数使用 URLEncoder/URLDecoder 处理含 `/` 的菜谱 path；新增/更新的 JVM 单元测试合计 32 个。
+- Release 双包约 9.9MB / 8.35MB，未开启 R8/混淆；已知限制：菜谱 Markdown 图片语法暂未渲染、跨词义同义词不识别。
+
+## 第十八轮：在线菜谱搜索支持中文关键词（历史条目，已由第十九轮取代）
 
 - 目标提交 `feat: 在线菜谱搜索支持中文关键词自动转英文`。
 - 新增 `OnlineKeywordTranslator`（domain/online，纯函数）：常见中文食材/菜名按最长匹配转 TheMealDB 英文检索词（鸡肉→chicken、番茄炒蛋→egg 等 90 余词条）；英文查询行为不变。
@@ -14,7 +23,7 @@
 
 - 目标提交 `docs: 项目最终收尾，整理交付文档与演示素材`。
 - 清理审计：全项目无调试日志/TODO/临时代码；仓库无 bak/tmp/备份残留。
-- Release 测试包：两 App release buildType 增加 debug keystore 签名（注释说明正式发包换生产 keystore）；`assembleRelease` 产出 refrigerator_main-release.apk（10.4MB）与 dashboard_module-release.apk（8.8MB）。
+- Release 测试包：两 App release buildType 增加 debug keystore 签名（注释说明正式发包换生产 keystore）；`assembleRelease` 产出 refrigerator_main-release.apk（约 9.9MB）与 dashboard_module-release.apk（约 8.35MB），未开启 R8/混淆。
 - 运行验证：Pixel_7 模拟器安装双包成功、双进程存活、crash buffer 空；主 App 列表与通知权限降级横幅、看板指标卡/饼图/趋势空态截图取证（screenshots/release_*.png，不入库）。
 - 新增交付文档四件套：录屏脚本（双 App 各 3 分钟分镜+话术）、开发文档八部分大纲、答辩 PPT 11 页大纲、功能清单/已知问题/代码亮点/答辩重点。
 - 数据库章节大纲与 Entity 源码逐字段核对（ingredients/ingredient_types/recipes/recipe_ingredients 四表）。

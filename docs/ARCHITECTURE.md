@@ -69,7 +69,7 @@ ViewModel
 - `notification/`：通知渠道、合并通知、待处理 Intent 与权限可用性检查；不持有 Activity/ViewModel。
 - `work/`：`ExpiryCheckWorker` 负责后台查询与通知，`ExpiryReminderScheduler` 负责唯一周期任务；Worker 通过 `IngredientRepository` 查询，并通过 `SettingsRepository` 读取提前天数与通知开关。
 - `data/local/`：Entity、Dao、Database、Relation；数据库版本 2，已加入食材品类主数据与菜谱-食材多对多关联。
-- `data/remote/`：Retrofit API、DTO、Mapper、`NetworkResult` 与 `BaseRemoteDataSource`；只由在线菜谱 Repository 使用。
+- `data/remote/`：本地中文菜谱索引、Retrofit 接口、Markdown 解析器、`NetworkResult` 与 `BaseRemoteDataSource`；只由在线菜谱 Repository 使用。Retrofit 仅用于拉取 HowToCook Markdown（ScalarsConverter），Gson 仅用于解析本地 JSON 索引。
 - `data/repository/`：`DefaultIngredientRepository`、`DefaultRecipeRepository`、`DefaultOnlineRecipeRepository`，在 Repository 层完成事务、校验、品类复用、网络异常包装。
 - ViewModel：食材 3 个、本地菜谱 3 个、在线搜索/详情 2 个，通过 `StateFlow` 暴露四态或表单/操作状态；菜谱列表/详情额外观察库存 Flow 并调用匹配算法。
 - 菜谱新增/编辑共用 `RecipeForm`，食材清单按行动态增删；菜谱详情通过 Room Flow 自动刷新。
@@ -108,14 +108,16 @@ OnlineRecipeListViewModel / OnlineRecipeDetailViewModel
         │ suspend 搜索、详情、保存
         ▼
 DefaultOnlineRecipeRepository
-        ├─ RecipeApi（TheMealDB search.php / lookup.php）
+        ├─ ChineseRecipeIndex（本地 assets 索引中文过滤，搜索不依赖网络）
+        ├─ ChineseRecipeMarkdownParser（解析 HowToCook Markdown）
+        ├─ RecipeApi.getRecipeMarkdown（详情优先读内置 assets，否则经 jsDelivr 拉取）
         │     └─ safeApiCall：超时/断网/HTTP/解析异常 → NetworkResult.Failure
         └─ RecipeRepository.saveRecipe（保存时复用本地事务）
               └─ Room recipes / recipe_ingredients
 ```
 
-- 搜索与详情使用独立接口：搜索结果只携带列表所需字段，进入详情后重新 lookup，避免把临时列表当作唯一数据源。
-- 在线详情“保存到本地”先由 `MealMapper` 转成 `RecipeDraft`，再走本地菜谱的校验与事务；因此保存后的数据与手动新增的菜谱完全同构。
+- 搜索与详情分离：搜索只读随包内置的 `chinese_recipes_index.json`（约 68 道菜）元数据做中文菜名/分类过滤，不解析详情；进入详情后先读取内置 Markdown（12 道热门菜），无内置副本再按仓库 path 经 jsDelivr 拉取，避免把临时列表当作唯一数据源。
+- 在线详情“保存到本地”先由 `OnlineRecipe.toRecipeDraft()` 转成 `RecipeDraft`，再走本地菜谱的校验与事务；因此保存后的数据与手动新增的菜谱完全同构。
 - 保存成功后不手动刷新本地列表：`RecipeListViewModel` 仍订阅 `observeRecipes()`，Room Flow 会自动推送。
 - 搜索请求会取消上一次协程，并在响应返回时比对当前关键词，防止慢响应覆盖新结果。
 
@@ -378,7 +380,7 @@ sealed interface UiState<out T> {
 - `Error.message` 必须是可直接展示的中文，不把异常堆栈抛给用户。
 - 实际映射：
   - 本地：`IngredientError.kt` 与 `RecipeError.kt` 处理校验、记录不存在、SQLite 约束/异常；
-  - 网络：`NetworkResult.kt` 处理超时、DNS、连接失败、HTTP 4xx/5xx、JSON 解析失败，统一输出中文。
+  - 网络：`NetworkResult.kt` 处理超时、DNS、连接失败、HTTP 4xx/5xx、响应解析失败，统一输出中文。
 - 在线搜索/详情失败时同时展示错误页与一次性弹窗：错误页保留“重试”，弹窗明确说明“本地菜谱仍可正常使用”。
 - 刷新失败时保留当前列表，只弹窗提示；不把已有内容替换成错误页。
 - 页面跳转失败由 `AppErrorHandler` 发到根 Scaffold 的 Snackbar，文案为“页面打开失败/暂时无法打开，请返回后重试”；不替换 Android 默认崩溃处理。
@@ -442,8 +444,8 @@ sealed interface UiState<out T> {
 
 ## 9. 已知风险 / 待确认
 
-- 在线菜谱依赖 TheMealDB 免费测试接口：无 SLA、英文菜名为主、字段可能变化；`OnlineKeywordTranslator` 在 ViewModel 发请求前把中文食材词/菜名映射为英文检索词（未收录词给提示不发请求），生产环境应换成有服务保障的 API 或加缓存/代理。
-- TheMealDB 不提供单个食材分类，保存到本地时统一写“未分类”；在线用量是自由文本，解析失败时按“1 + 适量”保存。
+- 在线菜谱依赖 Anduin2017/HowToCook 开源中文菜谱库（GitHub 104k stars、Unlicense、default_branch=master）及其 jsDelivr 镜像 `gcore.jsdelivr.net`：无 SLA，Markdown 结构可能调整；搜索用随包内置的约 68 道中文菜谱索引（`assets/chinese_recipes_index.json`），不依赖网络；详情优先读取 12 道热门菜的内置 Markdown，其余按仓库 path 经 CDN 拉取（中文路径 URLEncoder 编码，OkHttp connect 20s / read 30s / write 30s / call 45s，ScalarsConverter 返回 String）。菜谱 Markdown 中的图片语法暂未渲染为图片，在线菜谱不加载菜品图片；生产环境宜增加缓存、代理与多源兜底。
+- HowToCook 菜谱没有单独的食材分类字段，保存到本地时统一写“未分类”；解析器从 `## 操作`、`### 子标题`、`## 计算`提取步骤并通过 `## 计算` 回填食材用量，缺省按“1 + 适量”保存。
 - 菜谱所需食材已改用 `type_id` 关联品类，但品类规范化目前只做 `trim + lower`；别名、同义词与“番茄/西红柿”这类口语差异尚未处理。
 - 数量单位不统一（个 / 克 / 毫升），匹配阶段暂不换算。
 - 匹配只判断“品类有库存”，不判断数量是否够：例如菜谱要 3 个鸡蛋、冰箱只有 1 个，仍会显示“完全可制作”；这是当前明确的业务边界。

@@ -26,8 +26,8 @@
 - 菜谱模块完整分层：`DefaultRecipeRepository` + 3 个 ViewModel，列表/详情/新增全部接 Room。
 - 新增菜谱支持菜名、动态食材清单与多行做法；菜谱详情支持编辑、删除，列表随 Room Flow 自动刷新。
 - 菜谱所需食材关联到 `ingredient_types`，允许“菜谱先于库存存在”；重复食材名会被拒绝。
-- 新增在线菜谱：Retrofit + OkHttp + Gson，接入 TheMealDB 搜索/详情接口。
-- 在线搜索/详情具备加载、空、错误与重试；网络失败弹出提示，本地菜谱仍可正常使用。
+- 在线菜谱：接入 Anduin2017/HowToCook 中文菜谱库，Retrofit + OkHttp + ScalarsConverter 通过 jsDelivr 拉取 Markdown 详情；App 内置约 68 道中文索引，搜索本地过滤。
+- 12 道热门菜内置 Markdown 离线兜底，其余详情联网拉取；在线搜索/详情具备加载、空、错误与重试，网络失败弹出提示，本地菜谱仍可正常使用。
 - 在线详情支持“保存到本地”，转换食材与步骤后写入 Room，本地菜谱列表自动刷新。
 - 数据库/网络异常统一转为中文提示；模拟数据库不可读时进入“加载失败 + 重试”错误态，App 不崩溃。
 - 纯算法类 `RecipeMatcher`：按「完全可制作 / 缺少 1 种 / 缺少多种」分级并降序排序，配套 JVM 单测。

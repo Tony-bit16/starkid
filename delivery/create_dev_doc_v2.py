@@ -63,6 +63,37 @@ def add_code_block(doc, code_text):
     run.font.size = Pt(9)
     return p
 
+SCREENSHOT_DIR = r"D:\Fridge\screenshots"
+
+def add_screenshot(doc, file_name, width_cm=7.2, caption=None):
+    """Insert a centered app screenshot with an optional caption."""
+    img_path = os.path.join(SCREENSHOT_DIR, file_name)
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.paragraph_format.space_before = Pt(4)
+    p.paragraph_format.space_after = Pt(2)
+    run = p.add_run()
+    if not os.path.exists(img_path):
+        raise FileNotFoundError(f"screenshot not found: {img_path}")
+    run.add_picture(img_path, width=Cm(width_cm))
+    if caption:
+        cp = doc.add_paragraph()
+        cp.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        cp.paragraph_format.space_after = Pt(6)
+        cr = cp.add_run(caption)
+        set_run_font(cr, "微软雅黑", "Calibri", size=9, color=(102, 102, 102))
+    return p
+
+def fill_image_cell(cell, file_name, width_cm=3.2):
+    """Insert a screenshot into a table cell."""
+    img_path = os.path.join(SCREENSHOT_DIR, file_name)
+    if not os.path.exists(img_path):
+        raise FileNotFoundError(f"screenshot not found: {img_path}")
+    cell.text = ""
+    p = cell.paragraphs[0]
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.add_run().add_picture(img_path, width=Cm(width_cm))
+
 def make_table(doc, headers, rows, col_widths=None):
     """Create a formatted table with header row."""
     table = doc.add_table(rows=1 + len(rows), cols=len(headers))
@@ -82,9 +113,13 @@ def make_table(doc, headers, rows, col_widths=None):
     for r_idx, row_data in enumerate(rows):
         for c_idx, val in enumerate(row_data):
             cell = table.rows[r_idx + 1].cells[c_idx]
-            cell.text = ""
-            run = cell.paragraphs[0].add_run(str(val))
-            set_run_font(run, "微软雅黑", "Calibri", size=9.5)
+            text_val = str(val)
+            if text_val.startswith("IMG:"):
+                fill_image_cell(cell, text_val[4:])
+            else:
+                cell.text = ""
+                run = cell.paragraphs[0].add_run(text_val)
+                set_run_font(run, "微软雅黑", "Calibri", size=9.5)
             if r_idx % 2 == 1:
                 set_cell_shading(cell, "F0F7F4")
 
@@ -132,9 +167,9 @@ def generate():
         ("课程名称", "Android 移动终端应用开发技术 / 移动互联网应用开发实战"),
         ("项目名称", "冰箱管家（主 App + 伴生看板模块）"),
         ("姓    名", "谢坤"),
-        ("学    号", ""),
-        ("班    级", ""),
-        ("指导教师", ""),
+        ("学    号", "202405100130"),
+        ("班    级", "物联网241"),
+        ("指导教师", "邱景"),
         ("提交日期", "2026年12月"),
         ("Git 仓库", "https://github.com/Tony-bit16/starkid"),
     ]
@@ -195,13 +230,13 @@ def generate():
         ("F-06", "菜谱匹配推荐", "基于库存食材匹配菜谱，三级推荐排序", "P0"),
         ("F-07", "在线菜谱搜索", "HowToCook 中文菜谱库搜索，68道菜索引+12道离线兜底", "P1"),
         ("F-08", "在线菜谱详情", "jsDelivr CDN 获取 Markdown 详情，12道热门菜内置离线", "P1"),
-        ("F-09", "中文关键词翻译", "OnlineKeywordTranslator 90+词条映射英文→中文搜索", "P1"),
+        ("F-09", "本地中文索引搜索", "68 道菜 JSON 索引本地过滤，支持中文菜名/分类搜索，无需网络", "P1"),
         ("F-10", "临期提醒通知", "WorkManager 每日定时检查，推送临期/过期食材通知", "P1"),
         ("F-11", "设置管理", "DataStore 持久化用户偏好（提醒开关、提前天数等）", "P1"),
         ("F-12", "ContentProvider 数据通道", "signature 级权限只读暴露食材数据给看板", "P0"),
         ("F-13", "看板统计卡片", "总数、临期数、过期数三项核心指标", "P0"),
         ("F-14", "看板饼图", "MPAndroidChart 按分类展示食材分布", "P1"),
-        ("F-15", "看板趋势图", "近7天食材数量变化折线图", "P1"),
+        ("F-15", "看板趋势图", "未来 7 天过期趋势折线图（按到期日分组统计）", "P1"),
         ("F-16", "CSV 导出", "UTF-8 BOM + CRLF，MediaStore 写入 Downloads/Fridge", "P1"),
         ("F-17", "手动刷新与缓存", "60秒进程级缓存 + 手动刷新绕过缓存", "P1"),
     ]
@@ -214,8 +249,8 @@ def generate():
         "兼容性：minSdk 24（Android 7.0），compileSdk 36，支持主流机型；",
         "数据安全：Room 数据库不使用 fallbackToDestructiveMigration，保证升级不丢数据；",
         "代码质量：MVVM 分层清晰，纯函数业务逻辑可独立单元测试（32个JVM测试）；",
-        "国际化准备：所有 UI 文案提取到 strings.xml（306条），支持未来多语言扩展；",
-        "包体积：Release APK 主 App 10.4MB，看板 8.8MB（含 R8 混淆与资源压缩）。",
+        "国际化准备：所有 UI 文案提取到 strings.xml（约 350 条），支持未来多语言扩展；",
+        "包体积：Release APK 主 App 约 10MB，看板约 8.4MB（未开启代码混淆）。",
     ]
     for item in nfr_items:
         p = doc.add_paragraph(item, style='List Bullet')
@@ -279,7 +314,7 @@ def generate():
         ("Kotlin", "开发语言", "Android 官方推荐，协程支持优秀，空安全"),
         ("Jetpack Compose", "UI 框架", "声明式 UI，状态驱动，减少样板代码"),
         ("Room", "本地数据库", "SQLite ORM，编译期校验，Flow/LiveData 集成"),
-        ("Retrofit + OkHttp + Gson", "网络请求", "RESTful API 调用，拦截器链，JSON 序列化"),
+        ("Retrofit + OkHttp", "网络请求", "RESTful API 调用与超时配置；ScalarsConverter 拉取菜谱 Markdown，Gson 解析本地索引"),
         ("WorkManager", "后台任务", "可靠的定时任务调度，支持约束条件"),
         ("DataStore Preferences", "偏好存储", "替代 SharedPreferences，协程友好，类型安全"),
         ("Navigation Compose", "页面导航", "类型安全路由，深层链接支持"),
@@ -306,8 +341,8 @@ def generate():
     )
     add_paragraph_cn(doc, "在线菜谱搜索流程：", space_after=2)
     add_paragraph_cn(doc,
-        "用户输入关键词 → OnlineKeywordTranslator 翻译为中文 → 本地 JSON 索引（68道菜）过滤匹配 "
-        "→ 命中则从 jsDelivr CDN 获取 Markdown 详情 → 12道热门菜有内置离线兜底，其余走真实网络请求。"
+        "用户输入中文关键词 → 本地 JSON 索引（68道菜）按菜名/分类过滤匹配 → 点击菜谱后从 jsDelivr CDN "
+        "获取 Markdown 详情 → 12道热门菜有内置离线兜底，其余走真实网络请求。"
     )
 
     doc.add_page_break()
@@ -467,7 +502,7 @@ def generate():
 
     fun isExpired(daysLeft: Int): Boolean = daysLeft < 0
 }""")
-    add_paragraph_cn(doc, "【运行截图占位：食材列表页，展示新鲜/临期/过期三色状态标识】", space_before=4)
+    add_screenshot(doc, "shot_list.png", width_cm=7.0, caption="图 5-1  食材列表页（新鲜 / 临期状态标识）")
 
     # 5.2 菜谱匹配算法
     add_heading_cn(doc, "5.2  菜谱匹配推荐算法", level=2)
@@ -505,7 +540,7 @@ def generate():
         return RecipeMatchResult(recipe.id, recipe.name, level, available, missing)
     }
 }""")
-    add_paragraph_cn(doc, "【运行截图占位：菜谱推荐页面，展示三级匹配结果列表】", space_before=4)
+    add_screenshot(doc, "recommend_cn.png", width_cm=7.0, caption="图 5-2  菜谱推荐页（按现有库存匹配）")
 
     # 5.3 在线菜谱搜索
     add_heading_cn(doc, "5.3  在线菜谱搜索", level=2)
@@ -517,13 +552,14 @@ def generate():
         "本地 JSON 索引包含 68 道菜的元数据（名称、分类、路径），搜索在本地完成，无需网络；",
         "详情获取通过 jsDelivr CDN 拉取 GitHub 上的 Markdown 文件；",
         "12 道热门菜（红烧肉、宫保鸡丁、西红柿炒鸡蛋等）内置离线 Markdown 兜底，网络不可用时仍可查看详情；",
-        "OnlineKeywordTranslator 维护 90+ 词条映射表，将用户输入的英文/拼音关键词翻译为中文搜索词。",
+        "菜谱详情返回中文食材清单与分步做法，解析自 HowToCook 的 Markdown 文档，界面标注「HowToCook 开源中文菜谱」来源。",
     ]
     for pt in search_points:
         p = doc.add_paragraph(pt, style='List Bullet')
         for run in p.runs:
             set_run_font(run, "微软雅黑", "Calibri", size=10.5)
-    add_paragraph_cn(doc, "【运行截图占位：在线搜索页面，展示搜索结果列表和详情页】", space_before=4)
+    add_screenshot(doc, "fix_card3.png", width_cm=7.0, caption="图 5-3  在线搜索页（中文关键词本地搜索）")
+    add_screenshot(doc, "x2.png", width_cm=7.0, caption="图 5-4  在线菜谱详情页（联网获取 Markdown 并解析为食材与步骤）")
 
     # 5.4 临期提醒通知
     add_heading_cn(doc, "5.4  临期提醒通知", level=2)
@@ -541,7 +577,7 @@ def generate():
         p = doc.add_paragraph(pt, style='List Bullet')
         for run in p.runs:
             set_run_font(run, "微软雅黑", "Calibri", size=10.5)
-    add_paragraph_cn(doc, "【运行截图占位：通知栏临期提醒截图】", space_before=4)
+    add_screenshot(doc, "notification_cn.png", width_cm=7.0, caption="图 5-5  通知栏临期提醒（合并展示数量、名称与到期天数）")
 
     # 5.x 难点与解决
     add_heading_cn(doc, "5.5  难点与解决", level=2)
@@ -682,7 +718,7 @@ def generate():
     stats_items = [
         "总食材数、临期数、过期数（三项核心指标卡片）；",
         "按 category 分组的食材数量分布（饼图数据源）；",
-        "近7天每天的食材总量（趋势折线图数据源，基于 storedAt 分组聚合）。",
+        "未来 7 天每天的到期食材数量（趋势折线图数据源，按到期日期分组统计，无到期条目补 0）。",
     ]
     for item in stats_items:
         p = doc.add_paragraph(item, style='List Bullet')
@@ -698,7 +734,7 @@ def generate():
         "编码：UTF-8 BOM (EF BB BF) 前缀，确保 Windows Excel 正确识别编码；",
         "换行：CRLF (\\r\\n)，符合 RFC 4180 标准；",
         "存储：MediaStore.Downloads API 写入 Downloads/Fridge/ 目录，兼容 Android 10+ Scoped Storage；",
-        "文件名：fridge_export_yyyyMMdd_HHmmss.csv，避免覆盖历史导出；",
+        "文件名：fridge_inventory_yyyyMMdd_HHmmss.csv，避免覆盖历史导出；",
         "异常处理：CsvExportException 密封类区分 Permission/StorageFull/Write 三种错误，UI 展示对应提示；",
         "导出前强制 forceRefresh=true 重新查询 Provider，避免导出页面旧快照。",
     ]
@@ -722,7 +758,7 @@ def generate():
         "MatrixCursor 而非直接暴露 Room Cursor（解耦）、signature 级权限（防第三方窃取）、"
         "InvalidationTracker 而非轮询（高效实时）。"
     )
-    add_paragraph_cn(doc, "【运行截图占位：看板主页，展示统计卡片、饼图和趋势图】", space_before=4)
+    add_screenshot(doc, "dashboard_with_data.png", width_cm=7.0, caption="图 6-1  看板主页（统计卡片、分类饼图与未来 7 天过期趋势）")
 
     doc.add_page_break()
 
@@ -733,18 +769,18 @@ def generate():
 
     add_heading_cn(doc, "7.1  页面清单", level=2)
     page_rows = [
-        ("食材列表页", "底部Tab-食材库", "食材列表、分类筛选、搜索、新增入口", "[截图占位]"),
-        ("食材详情页", "列表点击跳转", "食材详细信息、保质期状态、编辑/删除", "[截图占位]"),
-        ("新增/编辑食材页", "列表FAB/详情编辑", "表单录入食材信息、类型选择、日期选择", "[截图占位]"),
-        ("菜谱列表页", "底部Tab-菜谱库", "本地菜谱列表、匹配推荐排序、新增入口", "[截图占位]"),
-        ("菜谱详情页", "列表点击跳转", "菜谱步骤、食材清单、已有/缺少状态", "[截图占位]"),
-        ("新增/编辑菜谱页", "列表FAB/详情编辑", "菜谱名称、步骤编辑、食材关联", "[截图占位]"),
-        ("在线搜索页", "底部Tab-在线搜索", "搜索框、热门推荐、搜索结果列表", "[截图占位]"),
-        ("在线菜谱详情页", "搜索结果点击", "Markdown 渲染的菜谱详情", "[截图占位]"),
-        ("设置页", "顶栏齿轮图标", "提醒开关、提前天数、关于入口", "[截图占位]"),
-        ("关于页", "设置页跳转", "版本号、开源许可、项目信息", "[截图占位]"),
-        ("看板主页", "看板App首页", "统计卡片、饼图、趋势图、刷新/导出按钮", "[截图占位]"),
-        ("看板导出确认", "导出按钮触发", "导出进度、成功/失败提示、文件路径", "[截图占位]"),
+        ("食材列表页", "底部Tab-食材库", "食材列表、分类筛选、搜索、新增入口", "IMG:shot_list.png"),
+        ("食材详情页", "列表点击跳转", "食材详细信息、保质期状态、编辑/删除", "IMG:simp_test.png"),
+        ("新增/编辑食材页", "列表FAB/详情编辑", "表单录入食材信息、类型选择、日期选择", "IMG:simp_test2.png"),
+        ("菜谱列表页", "底部Tab-菜谱库", "本地菜谱列表、匹配推荐排序、新增入口", "IMG:fix_card2.png"),
+        ("菜谱详情页", "列表点击跳转", "菜谱步骤、食材清单、已有/缺少状态", "IMG:recipe_detail_cn.png"),
+        ("新增/编辑菜谱页", "列表FAB/详情编辑", "菜谱名称、步骤编辑、食材关联", "IMG:recipe_add.png"),
+        ("在线搜索页", "底部Tab-在线搜索", "搜索框、热门推荐、搜索结果列表", "IMG:fix_card3.png"),
+        ("在线菜谱详情页", "搜索结果点击", "Markdown 渲染的菜谱详情", "IMG:x2.png"),
+        ("设置页", "顶栏设置按钮", "提醒开关、提前天数、关于入口", "IMG:settings_screen.png"),
+        ("关于页", "设置页跳转", "版本号、功能说明、数据边界", "IMG:about_cn.png"),
+        ("看板主页", "看板App首页", "统计卡片、饼图、趋势图、刷新/导出按钮", "IMG:dashboard_with_data.png"),
+        ("看板导出确认", "导出按钮触发", "导出进度、成功/失败提示、文件路径", "IMG:dash_exp3.png"),
     ]
     make_table(doc, ["页面", "入口", "功能", "截图"], page_rows, [3, 3, 5, 3])
 
@@ -771,10 +807,10 @@ def generate():
 
     add_heading_cn(doc, "8.1  测试环境", level=2)
     env_items = [
-        "开发环境：Android Studio Ladybug，JDK 17，AGP 8.13.2，Gradle 8.13；",
-        "测试设备：Pixel 6 API 34 模拟器 + 真机（Samsung Galaxy S21, Android 13）；",
-        "单元测试：JUnit 5 + kotlinx-coroutines-test，32个 JVM 测试用例；",
-        "构建验证：Release APK 构建成功，R8 混淆无警告，lint 检查通过。",
+        "开发环境：Android Studio AI-261.23567.138、JDK 21（JBR 21.0.10）、AGP 8.13.2、Gradle 8.13、Kotlin 2.2.10；",
+        "测试设备：Android Studio 模拟器 Pixel 7（x86_64，Android API 37 系统镜像）；",
+        "单元测试：JUnit 4.13.2 + kotlinx-coroutines-test，32 个 JVM 测试用例；",
+        "构建验证：assembleRelease 构建成功并在模拟器安装运行，32 个单元测试全部通过。",
     ]
     for item in env_items:
         p = doc.add_paragraph(item, style='List Bullet')
@@ -787,7 +823,7 @@ def generate():
         ("TC-02", "保质期计算", "设置storedAt和shelfLifeDays，验证expiryDate和daysLeft", "日期计算正确，夏令时场景无误", "通过", "✅"),
         ("TC-03", "三态标识", "分别测试新鲜/临期/过期食材的颜色和文字", "绿色/橙色/红色正确显示", "通过", "✅"),
         ("TC-04", "菜谱匹配", "准备3种食材，匹配含2/3/4种食材的菜谱", "FULLY_COOKABLE/MISSING_ONE/MISSING_MANY排序正确", "通过", "✅"),
-        ("TC-05", "在线搜索", "搜索「红烧肉」，查看详情", "搜索结果正确，Markdown详情渲染正常", "通过", "✅"),
+        ("TC-05", "在线搜索", "搜索「清蒸鲈鱼」，点击查看详情（联网加载）", "搜索结果正确，中文食材与步骤解析正常", "通过", "✅"),
         ("TC-06", "离线兜底", "断网后搜索并查看12道热门菜详情", "离线内容正常显示", "通过", "✅"),
         ("TC-07", "临期通知", "设置临期食材，等待Worker触发", "通知栏显示正确的临期提醒", "通过", "✅"),
         ("TC-08", "看板数据读取", "安装看板App，查看统计数据", "与主App数据一致", "通过", "✅"),
@@ -800,11 +836,11 @@ def generate():
 
     add_heading_cn(doc, "8.3  问题记录与修复", level=2)
     issue_items = [
-        "Issue-01：夏令时日期偏差 — 发现于 TC-02，改用 ChronoUnit.DAYS 后修复；",
-        "Issue-02：ContentObserver 不触发 — Provider 未注册 InvalidationTracker，添加后修复；",
-        "Issue-03：CSV Excel 乱码 — 缺少 BOM 前缀，添加 EF BB BF 后修复；",
-        "Issue-04：刷新进度条闪烁 — 添加 MIN_REFRESH_MS = 450ms 最短展示时间；",
-        "Issue-05：看板查询阻塞主线程 — Provider.query 改用 runBlocking(Dispatchers.IO)。",
+        "Issue-01：中文菜谱路径导航失败 — 详情路由直接拼接菜谱 path，路径中的「/」被当作路由分隔符，报 Navigation destination ... cannot be found；修复：导航参数使用 URLEncoder/URLDecoder 编解码；",
+        "Issue-02：菜谱列表重复 key 崩溃 — 索引中两条菜谱共用同一 path，LazyColumn 报 IllegalArgumentException: Key ... was already used；修复：索引去重并清理重复条目；",
+        "Issue-03：离线菜谱副本加载失败 — aapt2 重编码中文资源文件名，APK 内文件名与运行期 UTF-8 名称不一致；修复：内置菜谱统一改用 ASCII 编号（r0001.md 等）；",
+        "Issue-04：HowToCook 解析结果为空 — 解析器只识别「步骤/做法」，而源文档使用「操作」「计算」段落，食材用量全部回退为「适量」；修复：扩展解析器标题匹配并由「计算」段回填用量；",
+        "Issue-05：GitHub 原始地址 HTTPS 读取超时 — 改用 jsDelivr CDN（gcore.jsdelivr.net）并设置连接/读写超时，同时保留 12 道热门菜内置兜底。",
     ]
     for item in issue_items:
         p = doc.add_paragraph(item, style='List Bullet')
@@ -824,7 +860,7 @@ def generate():
         "实现了独立的伴生统计看板模块，通过 ContentProvider 跨 App 数据通道展示了 Android 平台级 IPC 实践；",
         "构建了完整的多模块 Gradle 项目（:core + :refrigerator_main + :dashboard_module），代码结构清晰可维护；",
         "编写了 32 个 JVM 单元测试，覆盖了保质期计算、菜谱匹配、统计计算、CSV 格式化等核心纯函数逻辑；",
-        "Release APK 体积控制在合理范围（主 App 10.4MB，看板 8.8MB），经过 R8 混淆和资源压缩优化。",
+        "Release APK 体积控制在合理范围（主 App 约 10MB，看板约 8.4MB，未开启代码混淆）。",
     ]
     for item in achievements:
         p = doc.add_paragraph(item, style='List Bullet')
@@ -903,9 +939,9 @@ def generate():
 
     add_heading_cn(doc, "10.3  附录 B：交付物清单", level=2)
     delivery_rows = [
-        ("冰箱管家_开发文档_v2.docx", "本文档"),
-        ("refrigerator_main-release.apk", "主 App Release 安装包 (10.4MB)"),
-        ("dashboard_module-release.apk", "看板 App Release 安装包 (8.8MB)"),
+        ("冰箱管家_开发文档.pdf / .docx", "本文档"),
+        ("refrigerator_main-release.apk", "主 App Release 安装包（约 10MB）"),
+        ("dashboard_module-release.apk", "看板 App Release 安装包（约 8.4MB）"),
         ("GIT_LOG_APPENDIX.md", "Git 提交日志附录"),
         ("源代码", "GitHub: https://github.com/Tony-bit16/starkid"),
     ]

@@ -286,7 +286,7 @@
     <string name="about_feature_reminder">• 提醒：WorkManager 每日检查，临期食材合并通知。</string>
     <string name="about_feature_dashboard">• 看板：独立 App 通过只读 ContentProvider 读取库存并导出 CSV。</string>
     <string name="about_section_privacy">数据与隐私</string>
-    <string name="about_privacy_storage">食材与菜谱保存在本机 Room 数据库；在线搜索仅在用户主动搜索时请求 TheMealDB。</string>
+    <string name="about_privacy_storage">食材与菜谱保存在本机 Room 数据库；在线菜谱搜索基于 HowToCook 开源中文菜谱库，查看详情时联网获取 Markdown。</string>
     <string name="about_privacy_dashboard">看板只读取主 App 通过 signature 权限暴露的库存投影，不直接访问主 App 私有数据库。</string>
     <string name="about_health_note">健康提醒不能替代实际储存条件判断；请结合食材状态与包装说明使用。</string>
 

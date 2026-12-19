@@ -7,17 +7,28 @@ BASE = r"D:\Fridge"
 OUT_DIR = os.path.join(BASE, "delivery", "submission")
 os.makedirs(OUT_DIR, exist_ok=True)
 
+DESKTOP = os.path.join(os.path.expanduser("~"), "Desktop")
+
 # === Common files for both packages ===
 common_docs = {
     "开发文档/冰箱管家_开发文档.docx": os.path.join(BASE, "delivery", "冰箱管家_开发文档_v2.docx"),
-    "开发文档/冰箱管家_答辩问答卷.docx": os.path.join(BASE, "delivery", "冰箱管家_答辩问答卷.docx"),
+    "开发文档/冰箱管家_开发文档.pdf": os.path.join(BASE, "delivery", "冰箱管家_开发文档.pdf"),
+    "开发文档/冰箱管家_代码问答卷.docx": os.path.join(BASE, "delivery", "冰箱管家_代码问答卷.docx"),
     "PPT/冰箱管家_答辩PPT.pptx": os.path.join(BASE, "delivery", "冰箱管家_答辩PPT.pptx"),
 }
+
+# User-recorded demo videos on Desktop (fallback to old auto recordings)
+main_video = os.path.join(DESKTOP, "主app.mp4")
+if not os.path.exists(main_video):
+    main_video = os.path.join(BASE, "screenshots", "demo_main.mp4")
+dash_video = os.path.join(DESKTOP, "数据看板.mp4")
+if not os.path.exists(dash_video):
+    dash_video = os.path.join(BASE, "screenshots", "demo_dashboard.mp4")
 
 # === Main App package ===
 main_files = {
     **common_docs,
-    "录屏演示/demo_main.mp4": os.path.join(BASE, "screenshots", "demo_main.mp4"),
+    "录屏演示/demo_main.mp4": main_video,
     "APK/refrigerator_main-release.apk": os.path.join(BASE, "delivery", "pack", "apk", "refrigerator_main-release.apk"),
 }
 
@@ -76,7 +87,7 @@ print(f"  Size: {os.path.getsize(main_zip_path) / 1024 / 1024:.1f} MB")
 # === Dashboard package ===
 dash_files = {
     **common_docs,
-    "录屏演示/demo_dashboard.mp4": os.path.join(BASE, "screenshots", "demo_dashboard.mp4"),
+    "录屏演示/demo_dashboard.mp4": dash_video,
     "APK/dashboard_module-release.apk": os.path.join(BASE, "delivery", "pack", "apk", "dashboard_module-release.apk"),
 }
 
